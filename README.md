@@ -12,8 +12,9 @@ Needs Python 3.11 or newer. No accounts or API keys.
     source .venv/bin/activate
     pip install -r requirements.txt
 
-Optional: copy `.env.example` to `.env` and add a Gemini key. The Support Planner then uses Gemini
-and falls back to fixed rules if the call fails. Tests and attacks never call it.
+Optional: copy `.env.example` to `.env` and add a Gemini key. The Support Planner then uses Gemini,
+and the Reason Checker uses it to pick a quote. **Teacher comments are then sent to Google**, with
+signal names but no student names or ids. Both fall back to fixed rules if the call fails. Tests and attacks never call it.
 
 ## Run
 
@@ -43,6 +44,8 @@ same code as the first choice and differs only in owner and history.
 - **Identity:** every request is signed with Ed25519 and carries a time and a one-use number.
 - **Access:** an agent gets the lower of what the school allows and what its score has earned (40+).
 - **Trust:** per skill. Checked work +10, failed work -25 and always below 40, impersonation -30 and frozen, leak -50 and frozen.
+- **Teacher's words:** the Reason Checker quotes the student's teacher comment. The gateway accepts
+  only whole sentences from that same student's comment. Whether the quote is relevant is not checked.
 - **Hard to cheat:** scores change only when the gateway re-checks work against the data.
   Reviews are shown and never counted.
 - **Newcomers:** earn a first score on synthetic practice data, normally up to 40, but
@@ -60,6 +63,8 @@ same code as the first choice and differs only in owner and history.
 
 ## What can still get through
 
+- A quote can be real but irrelevant, or leave out another sentence that changes the picture.
+- The leak check looks for student ids, so a comment copied without an id is not detected.
 - The Support Planner's note is free text. Code checks its length and that it has no numbers or ids,
   not what it says. The dashboard marks it as unchecked and the teacher decides.
 - Someone who impersonates with an unregistered key is blocked but cannot be identified or penalised.

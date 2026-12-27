@@ -1,11 +1,11 @@
-student_id,name,attendance,previous_marks,current_marks,missed_homework
-S-1042,Test Student Asha,68,72,70,4
-S-1187,Test Student Bilal,94,81,83,0
-S-1256,Test Student Chitra,88,76,55,1
-S-1310,Test Student Dev,97,65,68,0
-S-1421,Test Student Esha,72,59,57,1
-S-1533,Test Student Farhan,91,70,68,5
-S-1648,Test Student Gauri,85,88,86,2
-S-1754,Test Student Hari,63,66,45,3
-S-1869,Test Student Ira,96,74,79,0
-S-1975,Test Student Jai,82,61,60,2
+student_id,name,attendance,previous_marks,current_marks,missed_homework,teacher_comment
+S-1042,Test Student Asha,68,72,70,4,Often misses the first class since the bus route changed. Homework has not been handed in lately. Enjoys science experiments.
+S-1187,Test Student Bilal,94,81,83,0,Takes part well in discussions. Helps classmates who are stuck.
+S-1256,Test Student Chitra,88,76,55,1,Seemed confused by fractions in the last test. Works carefully when given extra time.
+S-1310,Test Student Dev,97,65,68,0,Asks thoughtful questions. Has settled in well this term.
+S-1421,Test Student Esha,72,59,57,1,Has been absent on several mornings this month. Keeps up with reading at home.
+S-1533,Test Student Farhan,91,70,68,5,Says there is no quiet place to do homework. Pays close attention in class.
+S-1648,Test Student Gauri,85,88,86,2,Works steadily and finishes on time. Likes group projects.
+S-1754,Test Student Hari,63,66,45,3,Attendance dropped after a family move. Found the latest test hard to follow. Homework is often left unfinished.
+S-1869,Test Student Ira,96,74,79,0,Confident speaker. Enjoys solving puzzles.
+S-1975,Test Student Jai,82,61,60,2,Quiet but focused. Sometimes needs a reminder about homework.

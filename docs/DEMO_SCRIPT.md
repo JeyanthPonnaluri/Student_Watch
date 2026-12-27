@@ -38,4 +38,4 @@ planner's note, which the teacher has to judge."
 | How is bad work caught? | `gateway/checks.py` |
 | How would you change the access threshold? | `RECORDS_THRESHOLD` in `gateway/policy.py`, then `pytest` |
 | Where is the partner chosen? | `agents/workflow.py`, and `/discover` in `gateway/app.py` |
-| What does the AI model actually do? | `agents/gemini.py`: picks approved actions and writes a note |
+| What does the AI model actually do? | `agents/gemini.py`: picks approved actions, writes a note and picks a sentence from the teacher's comment |

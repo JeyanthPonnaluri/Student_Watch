@@ -28,6 +28,7 @@ The teacher decides. All data is made up.
 - An impersonator using an unregistered key is refused but cannot be identified or penalised.
 - A stolen private key works until a person stops the agent.
 - Rewritten or encoded student ids get past the leak check.
+- A quoted teacher comment is checked to be that student's own sentence, not to be relevant.
 - The planner's note is not checked for meaning. The dashboard says so and the teacher decides.
 - The top agent gets all the work, so backups rarely gain score.
 
@@ -39,7 +40,8 @@ The teacher decides. All data is made up.
 
 ## AI log
 **Used for:** comparing ideas, writing the code and tests (Claude Code), review and random attacks
-(a second AI agent). Gemini words the planner's advice from signal names only.
+(a second AI agent). Gemini words the planner's advice from signal names, and picks a sentence from each flagged
+student's comment, so **comments are sent to Gemini** (made up here; no names or ids).
 
 **What it got wrong:** false and insulting explanations passed the check; a stranger could freeze
 honest agents; practice could be farmed to 100; a captured message could frame its honest sender;

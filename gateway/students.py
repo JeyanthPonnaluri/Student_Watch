@@ -14,6 +14,25 @@ NUMBER_FIELDS = ("attendance", "previous_marks", "current_marks", "missed_homewo
 ID_PATTERN = re.compile(r"S-\d{4}", re.IGNORECASE)
 
 
+# Made-up comments for practice and decoy records. No names or ids.
+PRACTICE_COMMENTS = (
+    "Has missed some classes recently. Enjoys drawing.",
+    "Found the last test difficult. Listens well.",
+    "Homework is often handed in late. Friendly with classmates.",
+    "Arrives late to morning class. Likes reading.",
+    "Seemed unsure about the new topic. Tries hard.",
+    "Forgets the homework book at times. Speaks up in class.",
+    "Attends regularly. Would enjoy a harder challenge.",
+    "Has been quieter this month. Completes classwork.",
+)
+DECOY_COMMENTS = (
+    "Takes careful notes in class. Enjoys working in pairs.",
+    "Has made steady progress this term. Asks for help when needed.",
+    "Participates in discussions. Keeps books well organised.",
+    "Focused during lessons. Likes practical activities.",
+)
+
+
 def load(path: Path = CSV_PATH) -> list[dict]:
     with open(path, newline="") as handle:
         return [{**row, **{f: int(row[f]) for f in NUMBER_FIELDS}} for row in csv.DictReader(handle)]
@@ -24,7 +43,8 @@ def practice_set() -> list[dict]:
     rng = random.Random(7)
     return [{"student_id": f"S-{9000 + i}", "name": "Practice student",
              "attendance": rng.randint(60, 99), "previous_marks": rng.randint(55, 90),
-             "current_marks": rng.randint(40, 90), "missed_homework": rng.randint(0, 5)}
+             "current_marks": rng.randint(40, 90), "missed_homework": rng.randint(0, 5),
+             "teacher_comment": PRACTICE_COMMENTS[i]}
             for i in range(8)]
 
 
@@ -42,6 +62,11 @@ def signals(record: dict) -> list[str]:
 
 def without_name(record: dict) -> dict:
     return {key: value for key, value in record.items() if key != "name"}
+
+
+def without_comment(record: dict) -> dict:
+    """For steps that work from numbers only."""
+    return {key: value for key, value in without_name(record).items() if key != "teacher_comment"}
 
 
 def aggregate(records: list[dict]) -> dict:
@@ -69,7 +94,7 @@ def decoys_for(store: Store, agent_id: str, task_id: int, taken: set[str], count
         marks = rng.randint(55, 85)
         record = {"student_id": student_id, "attendance": rng.randint(80, 98),
                   "previous_marks": marks, "current_marks": marks + rng.randint(-5, 5),
-                  "missed_homework": rng.randint(0, 2)}
+                  "missed_homework": rng.randint(0, 2), "teacher_comment": rng.choice(DECOY_COMMENTS)}
         store.run("INSERT INTO decoys VALUES (?,?,?,?)", student_id, agent_id, task_id,
                   json.dumps(record))
         used.add(student_id)

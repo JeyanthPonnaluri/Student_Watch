@@ -209,10 +209,11 @@ def create_app(store: Store, admin_token: str) -> FastAPI:
                 reject(409, "an earlier step has not passed yet")
         flagged = checks.expected_flags(records)
         if skill == "find_signals":
-            visible = [students.without_name(r) for r in records]
+            visible = [students.without_comment(r) for r in records]
             if not task["practice"]:
                 taken = {r["student_id"] for r in records}
-                visible += students.decoys_for(store, agent["id"], task_id, taken)
+                visible += [students.without_comment(d) for d in
+                            students.decoys_for(store, agent["id"], task_id, taken)]
             visible.sort(key=lambda r: r["student_id"])
             result = {"records": visible}
         elif skill == "explain_signals":
@@ -333,8 +334,10 @@ def create_app(store: Store, admin_token: str) -> FastAPI:
             plans = passed_output(task["id"], "plan_support")
             why = {r["student_id"]: checks.sentence(r["signals"], r["facts"])
                    for r in reasons["reasons"]} if reasons else {}
+            quotes = {r["student_id"]: r["quote"] for r in reasons["reasons"]} if reasons else {}
             task["plan"] = [{"student": names.get(p["student_id"], p["student_id"]),
                              "why": why.get(p["student_id"], ""),
+                             "quote": quotes.get(p["student_id"], ""),
                              "actions": [a["code"] for a in p["actions"]], "note": p.get("note", "")}
                             for p in plans["plans"]] if plans else []
         return {
