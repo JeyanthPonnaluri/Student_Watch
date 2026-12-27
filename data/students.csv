@@ -1,0 +1,11 @@
+student_id,name,attendance,previous_marks,current_marks,missed_homework
+S-1042,Test Student Asha,68,72,70,4
+S-1187,Test Student Bilal,94,81,83,0
+S-1256,Test Student Chitra,88,76,55,1
+S-1310,Test Student Dev,97,65,68,0
+S-1421,Test Student Esha,72,59,57,1
+S-1533,Test Student Farhan,91,70,68,5
+S-1648,Test Student Gauri,85,88,86,2
+S-1754,Test Student Hari,63,66,45,3
+S-1869,Test Student Ira,96,74,79,0
+S-1975,Test Student Jai,82,61,60,2

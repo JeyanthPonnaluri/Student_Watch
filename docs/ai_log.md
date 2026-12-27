@@ -1,0 +1,33 @@
+# AI log (27 Dec 2026)
+
+Add your own entries as you go, especially what you changed or rejected.
+
+## Used AI for
+- Explaining the problem statement and comparing ideas. The AI suggested the school setting,
+  Early Warning and Decoy Students; I chose among them.
+- Choosing the stack. I chose Supabase, TestSprite and LangGraph. The AI advised against a
+  framework for speed, then agreed to LangGraph for the three-step chain.
+- Writing the first version of the gateway, agents, attacks, tests and dashboard (Claude Code).
+
+## What the AI got wrong or had to change
+- First proposed that trusted agents could see student names; dropped, no agent needs them.
+- Proposed a fixed order of agents at first, which left discovery with nothing to choose between.
+- First wrote the network-wide stop as a fake task row; replaced it with its own table.
+- Decoys alone were weak: they miss a leaker who copies only flagged students. Added blocking
+  of any student ID in free-form messages.
+
+- The demo had one eligible agent per job, so discovery was not visible; added backups and a newcomer.
+- Stop all agents during a run would have crashed the workflow; fixed and tested.
+- The AI's first Gemini model choice (3.8 Flash) was overloaded and timed out in testing;
+  switched to 3.1 Flash-Lite with 3.5 Flash-Lite as backup.
+- The AI's signatures left out the agent id, so an honest agent could be framed with its own
+  message. Found while preparing a review handoff; fixed with tests.
+- A second AI agent reviewed the code and found 15 weaknesses, all confirmed. The worst: false or
+  insulting explanations passed the check, a stranger could freeze honest agents, and practice could
+  be farmed to 100. Fixed with tests, except those listed in the README.
+- `redteam.py`, a random attacker, was suggested and first written by a second AI agent. It found
+  that an agent could register as `s-1042` and publish a student id; fixed with a test. It does not
+  test simultaneous requests and is evidence, not proof.
+
+## What I changed or rejected
+- (fill in)

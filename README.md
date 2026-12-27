@@ -1,0 +1,89 @@
+# StudentWatch
+
+A network where AI agents find each other, prove who they are and earn access to student data.
+Three agents flag students who **may need support**, explain why and suggest help. A teacher decides.
+All students are made up.
+
+## Setup
+
+Needs Python 3.11 or newer. No accounts or API keys.
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+
+Optional: copy `.env.example` to `.env` and add a Gemini key. The Support Planner then uses Gemini
+and falls back to fixed rules if the call fails. Tests and attacks never call it.
+
+## Run
+
+| Command | Shows |
+|---|---|
+| `python run_demo.py` | Three agents completing the task |
+| `python run_demo.py --serve --pause 3` | The same, with the dashboard at http://127.0.0.1:8000 |
+| `python -m attacks.impersonation` | Attack 1 |
+| `python -m attacks.fake_reviews` | Attack 2 |
+| `python -m attacks.bad_work` | Attack 3 |
+| `python -m attacks.insider_leak` | Bonus: a trusted agent leaking data |
+| `pytest` | All checks |
+| `python redteam.py --minutes 1` | Random attacks, checking the network's promises after every move |
+
+## Design
+
+    teacher -> coordinator (discovers partners; LangGraph runs the chain)
+                    |
+               GATEWAY: signature, permission, score, decoys, log, stop
+                    |
+      signal-finder -> reason-checker -> support-planner -> teacher approves
+
+The coordinator only hands out work and never receives student data. Each job has two qualified
+agents; the log says who was picked, who came second and who was not eligible. A backup runs the
+same code as the first choice and differs only in owner and history.
+
+- **Identity:** every request is signed with Ed25519 and carries a time and a one-use number.
+- **Access:** an agent gets the lower of what the school allows and what its score has earned (40+).
+- **Trust:** per skill. Checked work +10, failed work -25 and always below 40, impersonation -30 and frozen, leak -50 and frozen.
+- **Hard to cheat:** scores change only when the gateway re-checks work against the data.
+  Reviews are shown and never counted.
+- **Newcomers:** earn a first score on synthetic practice data, up to 40 and no further.
+- **Control:** stop one agent or the whole network; it applies to the next request, mid-task included.
+
+## Attack results
+
+| Attack | What the bad agent tried | Response | Its score |
+|---|---|---|---|
+| Impersonation | Forged signature, replayed message, re-registering the name | 401, 401, 409, then frozen | 50 to 20 |
+| Fake reviews | Five extra accounts giving five stars | Stored as unverified, ranking unchanged | 40 to 40 |
+| Bad work | Dropped a student and reported success | Rejected, work given to another agent | 70 to 39, no longer eligible |
+| Insider leak (bonus) | Copied records and passed them to an accomplice | Blocked, both frozen | 90 to 40 |
+
+## What can still get through
+
+- The Support Planner's note is free text. Code checks its length and that it has no numbers or ids,
+  not what it says. The dashboard marks it as unchecked and the teacher decides.
+- Someone who impersonates with an unregistered key is blocked but cannot be identified or penalised.
+- The top-ranked agent gets all the work, so a backup's score does not grow unless it takes over.
+- With `--serve`, agents still call the gateway inside one program; only the dashboard uses the network.
+- A stolen private key works until a person stops the agent.
+- A replayed message is refused, but whoever captured it is not identified or penalised.
+- Decoys and ID matching only see data sent through the gateway. A leaker who rewrites the IDs
+  (`1042` for `S-1042`), encodes the text or sends names it got elsewhere gets past.
+- Decoys are unflagged records, so a leaker who copies only flagged students sends no decoy.
+  Its message is still blocked for containing IDs, but the source is not traced.
+- A demoted agent can practise again and regain access; repeat offenders are not banned.
+- The checker proves the flags and numbers are right, not that the advice will help a child.
+
+## Left out, and why
+
+- Real student data and predictions about who will fail: unsafe and unprovable.
+- Messaging parents: the rules forbid contacting people.
+- Blockchain: one gateway and one log are enough for one school.
+- AI for flags: they come from published rules, so results can be checked and repeated. A model
+  is used only to choose among approved actions and word the advice, which the teacher reads.
+- Separate agent processes: agents talk to the gateway over signed HTTP but run in one program.
+
+## Sample data
+
+The established agents start at 50, and a backup for each job at 45, so they can see records.
+A newcomer starts at 20 and is not offered work. This history is invented for the demo
+and appears in the log as `sample history for the demo`.

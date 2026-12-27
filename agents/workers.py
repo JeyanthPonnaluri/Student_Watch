@@ -1,0 +1,108 @@
+"""The three honest workers.
+
+Signal Finder deliberately has its own copy of the flag logic: the gateway re-runs the rules
+independently, so an agent cannot pass by importing the checker's answer.
+"""
+
+from gateway import policy
+
+from .base import Agent
+
+FACTS = {
+    "attendance": ("attendance",),
+    "marks_drop": ("previous_marks", "current_marks"),
+    "missed_homework": ("missed_homework",),
+}
+
+
+class SignalFinder(Agent):
+    skills = ["find_signals"]
+
+    def work(self, data: dict) -> dict:
+        flags = []
+        for r in data.get("records", []):
+            tests = {
+                "attendance": r["attendance"] < policy.MIN_ATTENDANCE,
+                "marks_drop": r["previous_marks"] - r["current_marks"] >= policy.MARKS_DROP,
+                "missed_homework": r["missed_homework"] >= policy.MISSED_HOMEWORK,
+            }
+            if found := [name for name, true in tests.items() if true]:
+                flags.append({"student_id": r["student_id"], "signals": found})
+        return {"flags": flags}
+
+
+class ReasonChecker(Agent):
+    """Picks the facts behind each flag. The gateway checks them and words the sentence."""
+
+    skills = ["explain_signals"]
+
+    def work(self, data: dict) -> dict:
+        return {"reasons": [
+            {"student_id": r["student_id"], "signals": r["signals"],
+             "facts": {name: r[name] for s in r["signals"] for name in FACTS[s]}}
+            for r in data.get("records", [])]}
+
+
+class SupportPlanner(Agent):
+    """Uses a language model when given one, and published defaults whenever that fails."""
+
+    skills = ["plan_support"]
+    writer = None  # e.g. agents.gemini.GeminiWriter
+    source = "rules"
+
+    def work(self, data: dict) -> dict:
+        flags = data.get("flags", [])
+        drafts, self.source = {}, "rules"
+        if self.writer and flags:
+            try:
+                drafts = self.writer([f["signals"] for f in flags])
+                self.source = "model"
+            except Exception as error:  # an outage or odd reply must not stop the task
+                self.source = f"rules (model failed: {type(error).__name__})"
+        plans = [self._plan(f, drafts.get(n)) for n, f in enumerate(flags)]
+        if self.source == "model" and (rejected := sum(not used for _, used in plans)):
+            self.source = f"model, with rules for {rejected} of {len(plans)} rejected answers"
+        return {"plans": [plan for plan, _ in plans]}
+
+    def _plan(self, flag: dict, draft: dict | None) -> tuple[dict, bool]:
+        """Accept a draft only if it stays inside the approved actions."""
+        signals = flag["signals"]
+        try:
+            actions = [{"signal": a["signal"], "code": a["code"]} for a in draft["actions"]]
+            note = str(draft["note"])[:200]
+            valid = (sorted(a["signal"] for a in actions) == sorted(signals)
+                     and all(a["code"] in policy.APPROVED_ACTIONS[a["signal"]] for a in actions)
+                     and not any(c.isdigit() for c in note))
+        except (KeyError, TypeError):
+            valid = False
+        if not valid:
+            actions = [{"signal": s, "code": policy.APPROVED_ACTIONS[s][0]} for s in signals]
+            note = "Review progress together in two weeks."
+        return {"student_id": flag["student_id"], "actions": actions, "note": note}, valid
+
+
+class Coordinator(Agent):
+    """Picks partners and hands out work. It never receives student data."""
+
+    skills = ["coordinate"]
+
+    def discover(self, skill: str) -> list[dict]:
+        """Eligible partners, best first. Empty if the gateway refuses, e.g. after a stop."""
+        response = self.call("GET", f"/discover/{skill}")
+        return response.json() if response.status_code == 200 else []
+
+    def passed_over(self, skill: str, eligible: list[dict]) -> str:
+        """Say why the other agents with this skill were not offered."""
+        offered = {a["id"] for a in eligible}
+        notes = []
+        for a in self.client.get("/agents").json():
+            if skill not in a["skills"] or a["id"] in offered:
+                continue
+            why = ("not approved" if not a["approved"] else a["status"] if a["status"] != "active"
+                   else f"score {a['scores'][skill]}, owner allows {a['owner_allows']}")
+            notes.append(f"{a['id']} ({why})")
+        return ", ".join(notes)
+
+    def assign(self, task_id: int, skill: str, agent_id: str, reason: str):
+        return self.call("POST", f"/tasks/{task_id}/assign",
+                         {"skill": skill, "agent_id": agent_id, "reason": reason})
