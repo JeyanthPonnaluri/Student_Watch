@@ -1,0 +1,41 @@
+# Demo script (about 3 minutes)
+
+## Before recording
+    cd /Users/ponnalurijeyanth/Documents/Social_network_agents/studentwatch
+    source .venv/bin/activate
+Close the `.env` file and any window showing keys. Use a large terminal font. Use local storage
+(no `--supabase`), which is faster. Stop any old server with Ctrl+C.
+
+## 1. The idea (20 seconds)
+Say: "AI agents help a teacher find students who may need support. They handle children's data,
+so they have to earn access, and a teacher makes the decision."
+
+## 2. Teamwork and human control (80 seconds)
+Run `python run_demo.py --serve --pause 8`, open the link, then press Enter in the terminal.
+- Point at section 1: "The coordinator picks each agent by trust score. No person chooses."
+- Click **Stop** on Signal Finder while it is working. Say: "Signal Finder 2 takes over."
+- Section 2: show the students, reasons and suggested help. Click **Approve plan**.
+- Section 4: show why each agent was chosen.
+
+## 3. The attacks (60 seconds)
+Press Ctrl+C. Run each and read the last lines aloud.
+
+| Command | Say |
+|---|---|
+| `python -m attacks.impersonation` | "Forged, replayed and name-stealing requests are refused. The attacker is frozen." |
+| `python -m attacks.fake_reviews` | "Five fake five-star reviews. The ranking does not move." |
+| `python -m attacks.bad_work` | "It left a student out. Code caught it and another agent finished." |
+| `python -m attacks.insider_leak` | "Our own extra attack: decoy records trace a leak to its source." |
+
+## 4. Honesty (20 seconds)
+Say: "What still gets through: a stolen key, rewritten student IDs, and the wording of the
+planner's note, which the teacher has to judge."
+
+## Likely questions on the live call
+| Question | Where to look |
+|---|---|
+| How is a forged request refused? | `gateway/auth.py`, `gateway/identity.py` |
+| How is bad work caught? | `gateway/checks.py` |
+| How would you change the access threshold? | `RECORDS_THRESHOLD` in `gateway/policy.py`, then `pytest` |
+| Where is the partner chosen? | `agents/workflow.py`, and `/discover` in `gateway/app.py` |
+| What does the AI model actually do? | `agents/gemini.py`: picks approved actions and writes a note |
