@@ -30,4 +30,6 @@ Add your own entries as you go, especially what you changed or rejected.
   test simultaneous requests and is evidence, not proof.
 
 ## What I changed or rejected
-- (fill in)
+I chose Early Warning over a study-helper idea; added LangGraph
+although the AI said it would not improve speed; added Supabase and Gemini; and had the dashboard
+rebuilt because I could not understand the first one.

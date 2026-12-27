@@ -45,7 +45,8 @@ same code as the first choice and differs only in owner and history.
 - **Trust:** per skill. Checked work +10, failed work -25 and always below 40, impersonation -30 and frozen, leak -50 and frozen.
 - **Hard to cheat:** scores change only when the gateway re-checks work against the data.
   Reviews are shown and never counted.
-- **Newcomers:** earn a first score on synthetic practice data, up to 40 and no further.
+- **Newcomers:** earn a first score on synthetic practice data, normally up to 40, but
+  simultaneous requests can exceed it (a reviewer reached 60).
 - **Control:** stop one agent or the whole network; it applies to the next request, mid-task included.
 
 ## Attack results
