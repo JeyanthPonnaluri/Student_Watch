@@ -33,6 +33,7 @@ Press Ctrl+C. Run each and read the last lines aloud.
 | `python -m attacks.impersonation` | "Forged, replayed and name-stealing requests are refused. The attacker is frozen." |
 | `python -m attacks.fake_reviews` | "Five fake five-star reviews. The ranking does not move." |
 | `python -m attacks.bad_work` | "It left a student out. Code caught it and another agent finished." |
+| `python -m attacks.irrelevant_quote` | "These quotes are genuine, so code accepts them. A second agent catches them." |
 | `python -m attacks.insider_leak` | "Our own extra attack: decoy records trace a leak to its source." |
 
 Then run `python redteam.py --minutes 0.25` and say: "This mixes attacks at random and checks our
@@ -54,4 +55,5 @@ planner's note, which the teacher has to judge."
 | What does the AI model actually do? | `agents/gemini.py`: picks approved actions, writes a note and picks a sentence from the teacher's comment |
 | Why agents, if code can check the answer? | Checkable work is where a new agent earns access safely. What code cannot check gets a second agent and then the teacher |
 | Where is the AI? | It chooses the quote, words the advice and judges the quote. It never decides who is flagged |
+| How good is the AI? | "Unwarned wrong quotes went from 3 to 0 of 135, on AI-written cases. It is weak on indirect evidence." |
 | Who checks the reviewer? | Only the teacher's decision: `score_reviewer` in `gateway/teacher_routes.py` |

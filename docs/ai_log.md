@@ -54,6 +54,11 @@ Add your own entries as you go, especially what you changed or rejected.
   agent for quote relevance. Measured on the quote cases, Gemini beat the keyword rule clearly, on
   labels that an AI wrote.
 
+- Asked to deepen the AI and the evaluation, the AI added a rewrite loop and a whole-pipeline test.
+  The test showed its own first design gained nothing: it fixed two quotes and broke two. It changed the
+  rule so a rewrite is used only if accepted, then measured again on fresh answers.
+- I asked for a better-looking dashboard; the AI added a visual design with each student's numbers drawn.
+
 ## What I changed or rejected
 I chose Early Warning over a study-helper idea; added LangGraph
 although the AI said it would not improve speed; added Supabase and Gemini; and had the dashboard
