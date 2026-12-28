@@ -170,6 +170,7 @@ function drawTasks() {
     const card = box("div", "card", el("h3", heading), el("div", `Question: ${task.question}`, "muted"));
     task.plan.forEach(p => card.append(box("div", "card",
       el("strong", p.student), el("p", p.why),
+      el("p", p.quote ? `Teacher's own words: “${p.quote}”` : ""),
       box("div", "", ...p.actions.map(a => el("span", plain(a), "tag"))),
       el("div", p.note ? `Agent's note (not checked by code): ${p.note}` : "", "muted"))));
     if (waiting) card.append(

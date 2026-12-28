@@ -4,6 +4,8 @@ Signal Finder deliberately has its own copy of the flag logic: the gateway re-ru
 independently, so an agent cannot pass by importing the checker's answer.
 """
 
+import re
+
 from gateway import policy
 
 from .base import Agent
@@ -31,16 +33,52 @@ class SignalFinder(Agent):
         return {"flags": flags}
 
 
+KEYWORDS = {
+    "attendance": ("class", "classes", "absent", "attendance", "late", "bus", "morning"),
+    "marks_drop": ("test", "exam", "marks", "confused", "unsure", "difficult", "hard"),
+    "missed_homework": ("homework", "handed", "assignment"),
+}
+
+
+def sentences(comment: str) -> list[str]:
+    return re.split(r"(?<=[.!?])\s+", comment.strip())
+
+
+def keyword_quote(comment: str, signals: list[str]) -> str:
+    """The sentence that mentions the most words linked to the flag; the first one if none does."""
+    words = [w for s in signals for w in KEYWORDS[s]]
+    # Whole words only: "late" must not match "lately".
+    return max(sentences(comment), key=lambda part: len(set(words) & set(re.findall(r"[a-z]+", part.lower()))))
+
+
 class ReasonChecker(Agent):
-    """Picks the facts behind each flag. The gateway checks them and words the sentence."""
+    """Picks the facts and a teacher's quote behind each flag. The gateway checks both."""
 
     skills = ["explain_signals"]
+    picker = None  # e.g. agents.gemini.GeminiQuotePicker
+    source = "keyword rule"
 
     def work(self, data: dict) -> dict:
-        return {"reasons": [
-            {"student_id": r["student_id"], "signals": r["signals"],
-             "facts": {name: r[name] for s in r["signals"] for name in FACTS[s]}}
-            for r in data.get("records", [])]}
+        records = data.get("records", [])
+        picked, self.source = {}, "keyword rule"
+        if self.picker and records:
+            try:
+                picked = self.picker([(r["signals"], r["teacher_comment"]) for r in records])
+                self.source = "model"
+            except Exception as error:  # an outage or odd reply must not stop the task
+                self.source = f"keyword rule (model failed: {type(error).__name__})"
+        reasons, replaced = [], 0
+        for number, r in enumerate(records):
+            quote = picked.get(number)
+            # Use the model's choice only if it really is a sentence from this comment.
+            if quote not in sentences(r["teacher_comment"]):
+                replaced += self.source == "model"
+                quote = keyword_quote(r["teacher_comment"], r["signals"])
+            reasons.append({"student_id": r["student_id"], "signals": r["signals"], "quote": quote,
+                            "facts": {name: r[name] for s in r["signals"] for name in FACTS[s]}})
+        if replaced:
+            self.source = f"model, with the keyword rule for {replaced} of {len(records)}"
+        return {"reasons": reasons}
 
 
 class SupportPlanner(Agent):

@@ -12,7 +12,7 @@ import time
 import uvicorn
 
 from agents import workflow
-from agents.gemini import GeminiWriter
+from agents.gemini import GeminiQuotePicker, GeminiWriter
 from gateway.app import create_app
 from gateway.store import Store
 from world import World
@@ -48,6 +48,7 @@ def main() -> None:
     world = World(store=store)
     if key := os.environ.get("GEMINI_API_KEY"):
         world.planner.writer = GeminiWriter(key)
+        world.explainer.picker = GeminiQuotePicker(key)
     server = None
     if args.serve:
         app = create_app(world.store, world.token)
@@ -61,6 +62,7 @@ def main() -> None:
     task_id = world.new_task()
     print(f"Task {task_id}: who may need support this month?")
     state = workflow.run(world.coordinator, world.workers, task_id, pause=args.pause)
+    print(f"Quotes chosen using: {world.explainer.source}")
     print(f"Support plan written using: {world.planner.source}")
     print("Waiting for the teacher to approve the plan." if not state["failed"]
           else "The task could not be completed.")

@@ -1,11 +1,11 @@
-# AI log (27 Dec 2026)
+# AI log (27 and 28 Dec 2026)
 
 Add your own entries as you go, especially what you changed or rejected.
 
 ## Used AI for
 - Explaining the problem statement and comparing ideas. The AI suggested the school setting,
   Early Warning and Decoy Students; I chose among them.
-- Choosing the stack. I chose Supabase, TestSprite and LangGraph. The AI advised against a
+- Choosing the stack. I chose Supabase and LangGraph. TestSprite was considered but not used. The AI advised against a
   framework for speed, then agreed to LangGraph for the three-step chain.
 - Writing the first version of the gateway, agents, attacks, tests and dashboard (Claude Code).
 
@@ -28,6 +28,9 @@ Add your own entries as you go, especially what you changed or rejected.
 - `redteam.py`, a random attacker, was suggested and first written by a second AI agent. It found
   that an agent could register as `s-1042` and publish a student id; fixed with a test. It does not
   test simultaneous requests and is evidence, not proof.
+- Added a quote upgrade: each student has a made-up teacher comment, Gemini picks the sentence
+  that explains a flag, and the gateway rejects any quote that is not that student's own sentence.
+  A first keyword rule matched "late" inside "lately"; tests caught it.
 
 ## What I changed or rejected
 I chose Early Warning over a study-helper idea; added LangGraph

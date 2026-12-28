@@ -165,7 +165,7 @@ def spoil(rng, skill, output):
     """Damage correct work. Returns the name of the lie, or None if it was left alone."""
     items = output[{"find_signals": "flags", "explain_signals": "reasons", "plan_support": "plans"}[skill]]
     lies = ["nothing", "drop", "duplicate", "extra field", "swap ids"]
-    lies += {"find_signals": ["signals"], "explain_signals": ["facts", "no facts", "text"], "plan_support": ["action"]}[skill]
+    lies += {"find_signals": ["signals"], "explain_signals": ["facts", "no facts", "text", "invented quote", "another student's quote"], "plan_support": ["action"]}[skill]
     lie, item = rng.choice(lies), rng.choice(items)
     if lie == "nothing":
         return None
@@ -190,6 +190,13 @@ def spoil(rng, skill, output):
         item["text"] = "This student will fail."
     elif lie == "text":
         item["text"] = "This student is lazy."
+    elif lie == "invented quote":
+        item["quote"] = "Does not care about school at all."
+    elif lie == "another student's quote":
+        other = rng.choice(items)["quote"]
+        if other == item["quote"]:
+            return None
+        item["quote"] = other
     elif lie == "action":
         item["actions"][0]["code"] = "expel_student"
     return lie
