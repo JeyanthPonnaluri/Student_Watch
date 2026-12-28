@@ -91,6 +91,36 @@ def work(agent, pause: float) -> None:
             print(f"    [{agent.id}] {what} using: {source}", flush=True)
 
 
+def create(role: str, agent_id: str, owner: str, url: str, key: str | None):
+    """A registered agent with its own signing key. `key` is for the model, if this role uses it."""
+    kind = PatientCoordinator if role == "coordinator" else ROLES[role]
+    agent = kind(httpx.Client(base_url=url, timeout=30), agent_id, owner=owner)
+    if key:
+        if isinstance(agent, SupportPlanner):
+            agent.writer = GeminiWriter(key)
+        if isinstance(agent, ReasonChecker):
+            agent.picker = GeminiQuotePicker(key)
+        if isinstance(agent, QuoteReviewer):
+            agent.judge = GeminiQuoteJudge(key)
+    agent.register().raise_for_status()
+    return agent
+
+
+def run(agent, pause: float, keep_going=lambda: True) -> None:
+    """Ask the gateway for work, do it, repeat."""
+    step = coordinate if policy.SKILLS[0] in agent.skills else work
+    while keep_going():
+        try:
+            step(agent, pause)
+        except httpx.HTTPError:
+            pass  # the gateway is busy or restarting
+        except KeyboardInterrupt:
+            break
+        except Exception as error:  # one bad job must not take the agent off the network
+            print(f"    [{agent.id}] failed: {type(error).__name__}", flush=True)
+        time.sleep(POLL_SECONDS)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--role", choices=ROLES, required=True)
@@ -100,29 +130,10 @@ def main() -> None:
     parser.add_argument("--pause", type=float, default=0)
     args = parser.parse_args()
 
-    role = PatientCoordinator if args.role == "coordinator" else ROLES[args.role]
-    agent = role(httpx.Client(base_url=args.url, timeout=30), args.id, owner=args.owner)
-    if key := os.environ.get("GEMINI_API_KEY"):  # given only to the agents that use it
-        if isinstance(agent, SupportPlanner):
-            agent.writer = GeminiWriter(key)
-        if isinstance(agent, ReasonChecker):
-            agent.picker = GeminiQuotePicker(key)
-        if isinstance(agent, QuoteReviewer):
-            agent.judge = GeminiQuoteJudge(key)
-    agent.register().raise_for_status()
-
-    step = coordinate if policy.SKILLS[0] in agent.skills else work
+    # The launcher passes the model key only to the agents that use it.
+    agent = create(args.role, args.id, args.owner, args.url, os.environ.get("GEMINI_API_KEY"))
     launcher = os.getppid()
-    while os.getppid() == launcher:  # stop if the launcher has gone
-        try:
-            step(agent, args.pause)
-        except httpx.HTTPError:
-            pass  # the gateway is busy or restarting
-        except KeyboardInterrupt:
-            break
-        except Exception as error:  # one bad job must not take the agent off the network
-            print(f"    [{agent.id}] failed: {type(error).__name__}", flush=True)
-        time.sleep(POLL_SECONDS)
+    run(agent, args.pause, lambda: os.getppid() == launcher)  # stop if the launcher has gone
 
 
 if __name__ == "__main__":

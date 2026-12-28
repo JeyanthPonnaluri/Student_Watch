@@ -10,7 +10,7 @@ from .schemas import Assignment, Message, Registration, Review, Submission, pars
 from .service import Service
 
 
-def agent_routes(service: Service) -> APIRouter:
+def agent_routes(service: Service, max_agents: int | None = None) -> APIRouter:
     router, store = APIRouter(), service.store
 
     def agent_request(signed=Depends(auth.signed)) -> tuple[dict, bytes]:
@@ -30,6 +30,8 @@ def agent_routes(service: Service) -> APIRouter:
         if claimed != new.agent_id or not identity.verify(new.public_key, body=body, **fields):
             reject(401, "bad signature")
         auth.check_fresh(store, claimed, fields)
+        if max_agents is not None and len(store.all("SELECT id FROM agents")) >= max_agents:
+            reject(403, "registration is closed on this hosted demo")
         if students.ID_PATTERN.search(f"{new.agent_id} {new.owner}"):  # both are public
             reject(422, "name and owner must not contain student ids")
         if set(new.skills) - set(policy.SKILLS):

@@ -31,6 +31,13 @@ signal names but no student names or ids. Both fall back to fixed rules if the c
 | `pytest` | All checks |
 | `python redteam.py --minutes 1` | Random attacks, checking the network's promises after every move |
 
+## Hosted demo (Render)
+
+`render.yaml` deploys `cloud.py` on Render's free plan. There the ten agents run as threads in one
+program, because separate processes need about 1,000 MB and the plan has 512 MB. Each keeps its own key
+and signs every request. Registration closes once they have joined. Sign in at
+`https://<your-address>/#token=<ADMIN_TOKEN>`. Data is in memory, so it resets when the service restarts.
+
 ## Design
 
     teacher -> coordinator (discovers partners; LangGraph runs the chain)
