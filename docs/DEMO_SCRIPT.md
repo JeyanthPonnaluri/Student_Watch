@@ -17,7 +17,9 @@ Run `python run_demo.py --serve --pause 8`, open the link, then press Enter in t
 - Click **Stop** on Signal Finder while it is working. Say: "Signal Finder 2 takes over."
 - Section 2: show the students, reasons and suggested help. Point at Farhan's quote and say:
   "The AI chose this sentence. Code checked that the teacher really wrote it."
-  Only say this if the terminal printed `Quotes chosen using: model`. Then click **Approve plan**.
+  Only say this if the terminal printed `Quotes chosen using: model`. Then click **Reject: unhelpful suggestions**. Say: "Code cannot judge advice,
+  so the teacher does. Only the planner loses trust." Click **Ask again**: Support Planner 2 takes the job.
+  Approve that plan.
 - Section 4: show why each agent was chosen.
 
 ## 3. The attacks (60 seconds)
@@ -42,6 +44,7 @@ planner's note, which the teacher has to judge."
 |---|---|
 | How is a forged request refused? | `gateway/auth.py`, `gateway/identity.py` |
 | How is bad work caught? | `gateway/checks.py` |
+| How does the teacher's decision affect trust? | `decide` in `gateway/teacher_routes.py`; points in `gateway/policy.py` |
 | How would you change the access threshold? | `RECORDS_THRESHOLD` in `gateway/policy.py`, then `pytest` |
 | Where is the partner chosen? | `agents/workflow.py`, and `/discover` in `gateway/agent_routes.py` |
 | How do the agents run and talk? | `network.py` starts them; `agents/process.py` is one agent's loop |

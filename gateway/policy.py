@@ -7,6 +7,11 @@ FAIL_PENALTY = 25
 IMPERSONATION_PENALTY = 30
 LEAK_PENALTY = 50
 
+# The teacher's judgement covers what code cannot check. It only moves the agent responsible.
+TEACHER_BONUS = 5
+TEACHER_PENALTY = 20
+TEACHER_FAULTS = {"quote": "explain_signals", "help": "plan_support"}
+
 CLOCK_SKEW_SECONDS = 60
 
 SKILLS = ("coordinate", "find_signals", "explain_signals", "plan_support")

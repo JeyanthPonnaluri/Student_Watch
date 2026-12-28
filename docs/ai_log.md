@@ -43,6 +43,10 @@ Add your own entries as you go, especially what you changed or rejected.
 - Asked what to improve, the AI spotted in the code, then confirmed by running it, that Stop all
   followed by Resume all left a task stuck for good. Fixed, with tests.
 
+- The AI suggested that the teacher's decision should change trust, then advised skipping it with the
+  deadline close. I told it to build it. Its first browser test expected the wrong score, which showed
+  that one rejection only moves work to the backup on an agent's first task; the README says so.
+
 ## What I changed or rejected
 I chose Early Warning over a study-helper idea; added LangGraph
 although the AI said it would not improve speed; added Supabase and Gemini; and had the dashboard

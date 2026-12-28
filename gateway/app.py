@@ -13,11 +13,11 @@ from .teacher_routes import teacher_routes
 DASHBOARD = Path(__file__).resolve().parent.parent / "dashboard" / "index.html"
 
 
-def create_app(store: Store, admin_token: str) -> FastAPI:
+def create_app(store: Store, admin_token: str, live_agents: bool = False) -> FastAPI:
     app = FastAPI(title="StudentWatch gateway")
     service = Service(store)
     app.include_router(agent_routes(service))
-    app.include_router(teacher_routes(service, admin_token))
+    app.include_router(teacher_routes(service, admin_token, live_agents))
 
     @app.get("/")
     def dashboard():

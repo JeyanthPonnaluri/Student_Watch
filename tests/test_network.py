@@ -137,3 +137,41 @@ def test_stopping_everything_ends_the_task_cleanly(world, stop):
     task_id = world.new_task()
     world.admin(stop)
     assert workflow.run(world.coordinator, world.workers, task_id, report=quiet)["failed"]
+
+
+def decide(world, task_id: int, decision: str, **body):
+    return world.admin(f"tasks/{task_id}/{decision}", body)
+
+
+def scores(world):
+    return [world.score("reason-checker", "explain_signals"), world.score("support-planner", "plan_support")]
+
+
+@pytest.mark.parametrize("decision, body, expected", [
+    ("approve", {}, [65, 65]),
+    ("reject", {"fault": "quote"}, [40, 60]),
+    ("reject", {"fault": "help"}, [60, 40]),
+    ("reject", {}, [60, 60]),
+])
+def test_the_teachers_decision_changes_only_the_responsible_agents_trust(world, decision, body, expected):
+    task_id = complete_task(world)
+    assert decide(world, task_id, decision, **body).status_code == 200
+    assert scores(world) == expected
+    assert decide(world, task_id, decision, **body).status_code == 404  # counted once
+    assert scores(world) == expected
+
+
+def test_an_unknown_fault_is_refused_and_decides_nothing(world):
+    task_id = complete_task(world)
+    assert decide(world, task_id, "reject", fault="everything").status_code == 422
+    assert decide(world, task_id, "approve", fault="quote").status_code == 422
+    assert scores(world) == [60, 60]
+    assert decide(world, task_id, "approve").status_code == 200
+
+
+def test_after_a_rejection_the_next_request_goes_to_the_backup(world):
+    decide(world, complete_task(world), "reject", fault="help")
+    assert world.coordinator.discover("plan_support")[0]["id"] == "support-planner-2"
+    second = complete_task(world)
+    assert world.store.one("SELECT agent_id FROM assignments WHERE task_id=? AND skill='plan_support'",
+                           second)["agent_id"] == "support-planner-2"

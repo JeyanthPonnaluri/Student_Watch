@@ -51,7 +51,8 @@ def main() -> None:
 
     token = secrets.token_urlsafe(16)
     world = World(store=store, admin_token=token) if one_process else None
-    url = network.serve(store, token, 8000 if args.serve else network.free_port())
+    url = network.serve(store, token, 8000 if args.serve else network.free_port(),
+                        live_agents=not one_process)
     if not one_process:
         processes = network.start_agents(store, token, url, pause=args.pause)
         print(f"{len(store.all('SELECT id FROM agents'))} agents are running, each in its own process.")

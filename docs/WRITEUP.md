@@ -11,6 +11,7 @@ Each agent is its own program with its own key; it reaches the others only throu
 - **Profiles and discovery:** each agent has skills, an owner, a permission and a score per skill. The coordinator picks the best eligible agent and logs why.
 - **Identity:** requests are signed (Ed25519), usable once, within one minute.
 - **Trust:** 40 is needed to see records. Checked work +10; bad work -25 and below 40; impersonation -30 and leak -50, both frozen. Reviews never count, so scores are hard to game.
+- **Teacher feedback:** approving adds 5; rejecting a wrong quote or unhelpful suggestions takes 20 from the agent responsible, which can hand its next job to the backup.
 - **AI you can check:** Gemini picks the teacher's sentence that explains a flag. Code rejects any quote not in that student's comment, so AI can choose evidence but not invent it.
 - **Bonus, decoy students:** each agent gets its own fake records, so a leaked copy names its source. The idea came from honeytokens; the AI suggested applying them to agent trust.
 

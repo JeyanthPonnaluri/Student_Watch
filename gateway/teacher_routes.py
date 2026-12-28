@@ -2,13 +2,13 @@
 
 from fastapi import APIRouter, Depends, Request
 
-from . import auth, checks, policy, students
+from . import auth, checks, policy, students, trust
 from .auth import reject
 from .schemas import Approval
 from .service import Service
 
 
-def teacher_routes(service: Service, admin_token: str) -> APIRouter:
+def teacher_routes(service: Service, admin_token: str, live_agents: bool = False) -> APIRouter:
     def teacher(request: Request) -> None:
         auth.require_admin(request, admin_token)
 
@@ -49,12 +49,26 @@ def teacher_routes(service: Service, admin_token: str) -> APIRouter:
         return {"ok": True}
 
     @router.post("/admin/tasks/{task_id}/{decision}")
-    def decide(task_id: int, decision: str):
+    def decide(task_id: int, decision: str, body: dict | None = None):
         status = {"approve": "approved", "reject": "rejected"}.get(decision)
-        if not status or not store.one("SELECT 1 FROM tasks WHERE id=? AND status='awaiting_teacher'", task_id):
+        if not status:
             reject(404, "nothing to decide")
-        store.run("UPDATE tasks SET status=? WHERE id=?", status, task_id)
-        store.log("teacher", decision, f"support plan for task {task_id}")
+        fault = (body or {}).get("fault", "")
+        if fault and (decision != "reject" or fault not in list(policy.TEACHER_FAULTS)):
+            reject(422, "fault must be quote or help, and only when rejecting")
+        # Claimed in one statement, so a double click cannot change trust twice.
+        if not store.changed("UPDATE tasks SET status=? WHERE id=? AND status='awaiting_teacher'", status, task_id):
+            reject(404, "nothing to decide")
+        store.log("teacher", decision, f"support plan for task {task_id}"
+                  + {"quote": ": the quote was wrong", "help": ": the suggestions were unhelpful"}.get(fault, ""))
+        if decision == "approve":
+            judged, points = policy.TEACHER_FAULTS.values(), policy.TEACHER_BONUS
+        else:
+            judged, points = [policy.TEACHER_FAULTS[fault]] if fault else [], -policy.TEACHER_PENALTY
+        for skill in judged:
+            row = store.one("SELECT agent_id FROM assignments WHERE task_id=? AND skill=? AND status='passed'",
+                            task_id, skill)
+            trust.change(store, row["agent_id"], skill, points, f"teacher {status} task {task_id}")
         return {"ok": True}
 
     @router.get("/admin/state")
@@ -78,6 +92,7 @@ def teacher_routes(service: Service, admin_token: str) -> APIRouter:
         return {
             "agents": service.profiles(), "tasks": tasks,
             "halted": store.halted(),
+            "can_ask": live_agents,  # only separate agent processes pick up further requests
             "reviews": store.all("SELECT * FROM reviews ORDER BY id DESC LIMIT 20"),
             "log": store.all("SELECT * FROM log ORDER BY id DESC LIMIT 100"),
         }

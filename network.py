@@ -26,9 +26,9 @@ def free_port() -> int:
         return probe.getsockname()[1]
 
 
-def serve(store: Store, token: str, port: int) -> str:
+def serve(store: Store, token: str, port: int, live_agents: bool = True) -> str:
     """Start the gateway and fail loudly if the port is taken, so agents never join a stranger."""
-    server = uvicorn.Server(uvicorn.Config(create_app(store, token), port=port, log_level="warning"))
+    server = uvicorn.Server(uvicorn.Config(create_app(store, token, live_agents), port=port, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
     while not server.started:

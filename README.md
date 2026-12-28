@@ -55,6 +55,9 @@ same code as the first choice and differs only in owner and history.
   only whole sentences from that same student's comment. Whether the quote is relevant is not checked.
 - **Hard to cheat:** scores change only when the gateway re-checks work against the data.
   Reviews are shown and never counted.
+- **The teacher's judgement:** covers what code cannot. Approving gives the Reason Checker and Support
+  Planner +5. Rejecting for a wrong quote or unhelpful suggestions takes 20 from that agent only;
+  rejecting for another reason changes nothing. On a first task this puts the backup ahead.
 - **Newcomers:** earn a first score on synthetic practice data, never above 40.
 - **Control:** stop one agent or the whole network; it applies to the next request, mid-task included.
   A task interrupted by stopping the network or the coordinator carries on after you resume. With
@@ -78,6 +81,9 @@ same code as the first choice and differs only in owner and history.
 - The Support Planner's note is free text. Code checks its length and that it has no numbers or ids,
   not what it says. The dashboard marks it as unchecked and the teacher decides.
 - Someone who impersonates with an unregistered key is blocked but cannot be identified or penalised.
+- A teacher's rejection is a judgement, so a mistaken one costs an agent. Checked work earns +10 first,
+  so after a long good history it takes several rejections to move the work. Backups run the same
+  code, so switching may not improve the result.
 - The top-ranked agent gets all the work, so a backup's score does not grow unless it takes over.
 - The agent processes run on one computer under one user and are not sandboxed, so hostile agent code
   there could read `.env` directly. A real deployment would run each owner's agents on their own machine.

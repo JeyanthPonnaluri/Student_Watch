@@ -60,6 +60,7 @@
 
     <h2>2. Your decision</h2>
     <p class="muted">Nothing happens to any student until you approve. All students are made up.</p>
+    <p><button id="again" class="primary" hidden>Ask again</button></p>
     <div id="tasks"></div>
 
     <h2>3. Agents and their trust</h2>
@@ -175,7 +176,10 @@ function drawTasks() {
       el("div", p.note ? `Agent's note (not checked by code): ${p.note}` : "", "muted"))));
     if (waiting) card.append(
       button("Approve plan", `tasks/${task.id}/approve`, {}, "primary"), " ",
-      button("Reject plan", `tasks/${task.id}/reject`, {}, "danger"));
+      button("Reject: wrong quote", `tasks/${task.id}/reject`, {fault: "quote"}, "danger"), " ",
+      button("Reject: unhelpful suggestions", `tasks/${task.id}/reject`, {fault: "help"}, "danger"), " ",
+      button("Reject: other reason", `tasks/${task.id}/reject`, {}, "danger"),
+      el("p", "Your decision changes the trust of the agent responsible.", "muted"));
     return card;
   }));
 }
@@ -218,6 +222,7 @@ function drawLog() {
 function draw() {
   $("stopAll").hidden = state.halted;
   $("resumeAll").hidden = !state.halted;
+  $("again").hidden = !state.can_ask || state.halted || state.tasks.some(t => t.status === "open");
   drawSteps(state.tasks[0]);
   drawTasks();
   drawAgents();
@@ -240,6 +245,7 @@ async function refresh() {
 
 $("connect").onclick = () => { token = $("token").value.trim(); refresh(); };
 $("token").onkeydown = e => { if (e.key === "Enter") $("connect").click(); };
+$("again").onclick = () => send("tasks");
 $("stopAll").onclick = () => send("network/stop");
 $("resumeAll").onclick = () => send("network/resume");
 $("everything").onchange = () => state && drawLog();
