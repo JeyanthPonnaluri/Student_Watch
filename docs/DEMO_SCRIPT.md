@@ -12,15 +12,16 @@ so they have to earn access, and a teacher makes the decision."
 
 ## 2. Teamwork and human control (80 seconds)
 Run `python run_demo.py --serve --pause 8`, open the link, then press Enter in the terminal.
-- Point at section 1: "Each agent is a separate program with its own key. The coordinator picks each one
-  by trust score. No person chooses."
-- Click **Stop** on Signal Finder while it is working. Say: "Signal Finder 2 takes over."
-- Section 2: show the students, reasons and suggested help. Point at Farhan's quote and say:
-  "The AI chose this sentence. Code checked that the teacher really wrote it."
-  Only say this if the terminal printed `Quotes chosen using: model`. Then click **Reject: unhelpful suggestions**. Say: "Code cannot judge advice,
-  so the teacher does. Only the planner loses trust." Click **Ask again**: Support Planner 2 takes the job.
-  Approve that plan.
-- Section 4: show why each agent was chosen.
+- Point at the three steps: "Each helper is a separate program with its own key. The coordinator picks
+  each one by trust score. No person chooses."
+- While step 1 says **Working now**, click **Stop this helper**. Say: "Signal Finder 2 takes over."
+- When the banner says **Your turn**, show a student: the reasons, the teacher's words and the suggested
+  help. Say: "The AI chose this sentence. Code checked that the teacher really wrote it."
+  Only say this if the terminal printed `quotes chosen using: model`.
+- Click **Something's wrong**, then **Suggestions not helpful**. Say: "Code cannot judge advice, so the
+  teacher does. Only the planner loses trust." Click **Ask again**: Support Planner 2 takes the job.
+  Click **Approve plan**.
+- Open **What happened** to show why each helper was chosen.
 
 ## 3. The attacks (60 seconds)
 Press Ctrl+C. Run each and read the last lines aloud.

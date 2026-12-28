@@ -47,6 +47,9 @@ Add your own entries as you go, especially what you changed or rejected.
   deadline close. I told it to build it. Its first browser test expected the wrong score, which showed
   that one rejection only moves work to the backup on an agent's first task; the README says so.
 
+- I still could not understand the dashboard, and asked the AI to redesign it as a UI/UX designer:
+  one status message with the next step, a progress strip and three tabs, in plainer words.
+
 ## What I changed or rejected
 I chose Early Warning over a study-helper idea; added LangGraph
 although the AI said it would not improve speed; added Supabase and Gemini; and had the dashboard

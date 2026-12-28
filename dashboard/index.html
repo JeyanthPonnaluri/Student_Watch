@@ -5,124 +5,151 @@
 <title>StudentWatch</title>
 <link rel="icon" href="data:,">
 <style>
-  :root { --line:#e2e5ea; --muted:#5b6472; --good:#146c43; --bad:#b00020; --busy:#8a5a00; --accent:#1d4ed8; }
+  :root { color-scheme: light; --ink:#17202e; --muted:#5d6675; --line:#e3e6ec; --bg:#f5f6f8; --accent:#2451d6;
+          --good:#12663f; --good-bg:#e4f4eb; --bad:#a80f2a; --bad-bg:#fdeaed; --busy:#7a5000; --busy-bg:#fff2d6;
+          --info-bg:#e9efff; }
   * { box-sizing: border-box; }
-  body { font: 15px/1.55 system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #17202e; }
-  main { max-width: 900px; margin: 0 auto; padding: 20px 16px 60px; }
-  h1 { margin: 0; font-size: 26px; } h2 { font-size: 18px; margin: 30px 0 4px; }
-  p { margin: 4px 0 10px; } .muted { color: var(--muted); }
-  header { display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
-  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-  .steps .card { margin: 0; border-top: 5px solid var(--line); }
-  .steps .done { border-top-color: var(--good); } .steps .working { border-top-color: var(--busy); }
-  .steps .problem { border-top-color: var(--bad); }
-  .tag { display: inline-block; border-radius: 99px; padding: 1px 10px; font-size: 13px; font-weight: 600;
-         background: #eef0f3; margin: 0 4px 4px 0; }
-  .good { background: #e3f3ea; color: var(--good); } .bad { background: #fde8ec; color: var(--bad); }
-  .busy { background: #fdf1d8; color: var(--busy); }
-  button { font: inherit; border: 1px solid #c7ccd4; background: #fff; border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+  body { font: 16px/1.55 system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--ink); }
+  main { max-width: 860px; margin: 0 auto; padding: 0 16px 80px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 20px; } h2 { font-size: 24px; line-height: 1.3; } h3 { font-size: 18px; }
+  .muted { color: var(--muted); } .small { font-size: 14px; }
+  button { font: inherit; font-weight: 600; border: 1px solid #c5cbd5; background: #fff; color: var(--ink);
+           border-radius: 8px; padding: 8px 16px; cursor: pointer; min-height: 40px; }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   button.danger { color: var(--bad); border-color: var(--bad); }
-  input { font: inherit; padding: 6px 10px; border: 1px solid #c7ccd4; border-radius: 8px; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
-  th { font-size: 13px; color: var(--muted); }
-  .wrap { overflow-x: auto; }
-  .meter { height: 6px; width: 100px; background: #eef0f3; border-radius: 9px; margin-top: 3px; }
-  .meter span { display: block; height: 100%; border-radius: 9px; background: var(--good); }
-  .meter span.low { background: var(--bad); }
+  button.small { padding: 4px 12px; min-height: 32px; }
+  input[type=password] { font: inherit; padding: 8px 12px; border: 1px solid #c5cbd5; border-radius: 8px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; flex-wrap: wrap; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 12px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .between { justify-content: space-between; }
+  .tag { display: inline-block; border-radius: 99px; padding: 2px 12px; font-size: 13px; font-weight: 600; background: #eef0f4; }
+  .good { background: var(--good-bg); color: var(--good); } .bad { background: var(--bad-bg); color: var(--bad); }
+  .busy { background: var(--busy-bg); color: var(--busy); }
+
+  #banner { border-radius: 14px; padding: 22px; margin-bottom: 14px; background: var(--info-bg); }
+  #banner.busy { background: var(--busy-bg); color: var(--ink); } #banner.good { background: var(--good-bg); color: var(--ink); }
+  #banner.bad { background: var(--bad-bg); color: var(--ink); }
+  #banner p { margin: 6px 0 0; } #banner button { margin-top: 14px; }
+
+  .steps { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .step { background: #fff; border: 1px solid var(--line); border-top: 5px solid var(--line); border-radius: 12px; padding: 14px; }
+  .step.done { border-top-color: var(--good); } .step.working { border-top-color: #d99300; }
+  .step.problem { border-top-color: var(--bad); }
+  .step strong { display: block; } .step .tag { margin: 8px 0; } .step button { display: block; margin-top: 4px; }
+
+  nav { display: flex; gap: 4px; border-bottom: 2px solid var(--line); margin-bottom: 16px; }
+  nav button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--muted);
+               margin-bottom: -2px; padding: 8px 14px; }
+  nav button[aria-selected=true] { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .quote { border-left: 4px solid var(--line); margin: 12px 0; padding: 2px 0 2px 12px; }
+  .help { margin: 6px 0 0; padding-left: 20px; }
+  .decide { position: sticky; bottom: 0; border: 2px solid var(--accent); box-shadow: 0 -6px 20px rgb(0 0 0 / .08); }
+
+  .helper { display: grid; grid-template-columns: 1fr 190px 150px; gap: 14px; align-items: center;
+            padding: 12px 0; border-top: 1px solid var(--line); }
+  .bar { position: relative; height: 8px; background: #eceef3; border-radius: 9px; margin: 4px 0; }
+  .bar span { display: block; height: 100%; border-radius: 9px; background: var(--good); }
+  .bar span.low { background: var(--bad); }
+  .bar i { position: absolute; left: 40%; top: -3px; width: 2px; height: 14px; background: var(--ink); }
+  .event { display: grid; grid-template-columns: 80px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
   [hidden] { display: none !important; }
+  @media (max-width: 620px) {
+    .steps, .helper { grid-template-columns: 1fr; }
+    .decide { position: static; }
+  }
 </style>
 <main>
   <header>
     <div>
       <h1>StudentWatch</h1>
-      <div class="muted">AI agents find students who may need support. You make the decision.</div>
+      <div class="muted small">AI helpers suggest. You decide. All students are made up.</div>
     </div>
-    <div>
-      <span id="status" class="tag">not connected</span>
-      <button id="stopAll" class="danger" hidden>Stop all agents</button>
-      <button id="resumeAll" class="primary" hidden>Resume all</button>
+    <div class="row">
+      <span id="status" class="tag" role="status">not connected</span>
+      <button id="stopAll" class="danger" hidden>Stop everything</button>
     </div>
   </header>
 
   <div id="signin" class="card">
-    <p>Paste the admin token shown in your terminal.</p>
-    <input id="token" type="password" size="26" aria-label="Admin token">
-    <button id="connect" class="primary">Connect</button>
+    <h3>Sign in</h3>
+    <p class="muted">Paste the admin token shown in your terminal, or open the link printed there.</p>
+    <div class="row" style="margin-top:12px">
+      <input id="token" type="password" size="28" aria-label="Admin token">
+      <button id="connect" class="primary">Sign in</button>
+    </div>
   </div>
 
   <div id="app" hidden>
-    <h2>1. What the agents are doing</h2>
-    <p class="muted">Each step is done by one agent, then re-checked by code before the next one starts.</p>
-    <div id="steps" class="steps"></div>
-
-    <h2>2. Your decision</h2>
-    <p class="muted">Nothing happens to any student until you approve. All students are made up.</p>
-    <p><button id="again" class="primary" hidden>Ask again</button></p>
-    <div id="tasks"></div>
-
-    <h2>3. Agents and their trust</h2>
-    <p class="muted">An agent needs a trust score of 40 to see student records. Good work raises it; bad behaviour lowers it.</p>
-    <div id="agents" class="card wrap"></div>
-    <div id="reviews"></div>
-
-    <h2>4. What happened, and why</h2>
-    <label class="muted"><input type="checkbox" id="everything"> Show every detail</label>
-    <div id="log" class="card wrap"></div>
+    <section id="banner" aria-live="polite"></section>
+    <ol id="steps" class="steps"></ol>
+    <nav role="tablist">
+      <button role="tab" data-tab="students">Students</button>
+      <button role="tab" data-tab="helpers">AI helpers</button>
+      <button role="tab" data-tab="history">What happened</button>
+    </nav>
+    <section id="students" role="tabpanel"></section>
+    <section id="helpers" role="tabpanel"></section>
+    <section id="history" role="tabpanel">
+      <div class="card">
+        <label class="muted small"><input type="checkbox" id="everything"> Include routine details</label>
+        <div id="log"></div>
+      </div>
+    </section>
   </div>
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const JOBS = {
-  find_signals: "Find students who may need support",
-  explain_signals: "Explain why",
-  plan_support: "Suggest help",
-  coordinate: "Choose which agent does each job",
-};
+const STEPS = {find_signals: "Find students", explain_signals: "Explain why", plan_support: "Suggest help"};
+const JOBS = {coordinate: "Picks which helper does each job", find_signals: "Find students who may need support",
+              explain_signals: "Explain why, with the teacher's words", plan_support: "Suggest how to help"};
+const SIGNALS = {attendance: "Low attendance", marks_drop: "Marks dropped", missed_homework: "Missed homework"};
+const HELP = {family_check_in: "Check in with the family", attendance_mentor: "Give them an attendance mentor",
+              catch_up_class: "Invite them to a catch-up class", peer_study_group: "Add them to a study group",
+              homework_club: "Invite them to homework club", weekly_planner: "Plan the week with them"};
 const EVENTS = {
-  task: "New request", assigned: "Chose an agent", "work passed": "Work accepted",
-  "work failed": "Work rejected", "gave up": "Task not finished", rejected: "Request blocked", frozen: "Agent frozen",
-  impersonation: "Impersonation caught", stop: "Teacher stopped", resume: "Teacher resumed",
-  approve: "Teacher approved", reject: "Teacher rejected", approved: "Access granted",
-  registered: "Agent joined", review: "Review", message: "Message",
-  reputation: "Trust score", "read data": "Read data",
-  "network stop": "Everything stopped", "network resume": "Everything resumed",
+  task: "Question asked", assigned: "A helper was chosen", "work passed": "Work passed the check",
+  "work failed": "Work failed the check", "gave up": "No helper could finish", rejected: "Request blocked",
+  frozen: "Helper blocked", impersonation: "Impersonation caught", stop: "You stopped a helper",
+  resume: "You restarted a helper", approve: "You approved a plan", reject: "You rejected a plan",
+  approved: "Helper allowed to join", registered: "Helper asked to join", review: "A helper left a review",
+  message: "Message between helpers", reputation: "Trust score changed", "read data": "Student records read",
+  "network stop": "You stopped everything", "network resume": "You restarted everything",
 };
 const ROUTINE = new Set(["reputation", "read data", "registered", "approved"]);
-let token = "", state = null, drawn = "", loading = false;
+let token = "", state = null, drawn = "", loading = false, tab = "students", choosingReason = false;
 
 // Agent-supplied text is only ever set through textContent, never parsed as HTML.
-function el(tag, text, className) {
+function el(tag, className, ...children) {
   const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
   if (className) node.className = className;
-  return node;
-}
-function box(tag, className, ...children) {
-  const node = el(tag, undefined, className);
-  node.append(...children);
+  node.append(...children.filter(c => c !== "" && c !== null && c !== undefined && c !== false));
   return node;
 }
 const title = id => id.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-const plain = code => code.replaceAll("_", " ");
-
-function table(headings, rows) {
-  const t = el("table"), head = t.insertRow();
-  headings.forEach(h => head.append(el("th", h)));
-  rows.forEach(cells => {
-    const row = t.insertRow();
-    cells.forEach(cell => row.insertCell().append(cell));
-  });
-  return t;
+// Turns a log line written for the record into one written for a person.
+function inWords(text) {
+  const jobs = {find_signals: "finding students", explain_signals: "explaining",
+                plan_support: "suggesting help", coordinate: "choosing helpers"};
+  let out = text.replace(/^task \d+:? /, "").replace(/ -> /, " → ");
+  // Longest id first, so "signal-finder-2" is not read as "signal-finder".
+  for (const id of state.agents.map(a => a.id).filter(id => id.includes("-")).sort((a, b) => b.length - a.length))
+    out = out.replaceAll(id, title(id));
+  out = out.replace(/\b(find_signals|explain_signals|plan_support|coordinate)\b/g, code => jobs[code]);
+  return out.charAt(0).toUpperCase() + out.slice(1);
 }
 
-function button(label, path, body, className) {
-  const b = el("button", label, className);
-  b.onclick = () => send(path, body);
+function button(label, action, className) {
+  const b = el("button", className, label);
+  b.type = "button";
+  b.onclick = action;
   return b;
 }
+const post = (path, body) => () => send(path, body);
 
 async function api(path, options = {}) {
   const response = await fetch(path, {...options,
@@ -132,6 +159,7 @@ async function api(path, options = {}) {
 }
 
 async function send(path, body = {}) {
+  choosingReason = false;
   try { await api("/admin/" + path, {method: "POST", body: JSON.stringify(body)}); await refresh(); }
   catch (error) { setStatus(error.message, "bad"); }
 }
@@ -141,91 +169,158 @@ function setStatus(text, tone) {
   $("status").className = "tag " + tone;
 }
 
+// The one thing to read: what is happening, and what (if anything) you should do.
+function drawBanner(task) {
+  const ask = state.can_ask && button(task ? "Ask again" : "Ask the helpers", post("tasks"), "primary");
+  let tone = "", heading, text, action = ask;
+  if (state.halted) {
+    [tone, heading, text] = ["bad", "Everything is stopped", "No helper can do anything until you restart."];
+    action = button("Restart everything", post("network/resume"), "primary");
+  } else if (!task) {
+    [heading, text] = ["No question asked yet", "Ask: “Who may need support this month?”"];
+  } else if (task.status === "open") {
+    [tone, heading, text, action] = ["busy", "The helpers are working…",
+      "Nothing for you to do yet. You can stop a helper below at any time.", null];
+  } else if (task.status === "awaiting_teacher") {
+    [heading, text, action] = [`Your turn: review ${task.plan.length} students`,
+      "Read the suggestions below, then approve or reject them. Nothing happens to a student until you approve.", null];
+  } else if (task.status === "approved") {
+    [tone, heading, text] = ["good", "You approved this plan", "The helpers you relied on gained trust."];
+  } else if (task.status === "rejected") {
+    [tone, heading, text] = ["good", "You rejected this plan",
+      "If you named what was wrong, that helper lost trust and may be passed over next time."];
+  } else {
+    [tone, heading, text] = ["bad", "The helpers could not finish",
+      "No trusted helper was available. Check the AI helpers tab, then ask again."];
+  }
+  $("banner").className = tone;
+  $("banner").replaceChildren(el("h2", "", heading), el("p", "", text), ...action ? [action] : []);
+}
+
 function drawSteps(task) {
   const agents = Object.fromEntries(state.agents.map(a => [a.id, a]));
-  $("steps").replaceChildren(...["find_signals", "explain_signals", "plan_support"].map((skill, i) => {
+  $("steps").replaceChildren(...Object.entries(STEPS).map(([skill, name], i) => {
     const tries = task ? task.steps.filter(s => s.skill === skill) : [];
     const last = tries.at(-1);
-    let tone = "", label = "Waiting";
+    let tone = "", label = "Not started", stop = null;
     if (last) {
-      const agent = agents[last.agent_id];
-      if (last.status === "passed") [tone, label] = ["done", "Done and checked"];
-      else if (last.status === "failed") [tone, label] = ["problem", "Rejected by the check"];
-      else if (state.halted || agent.status !== "active") [tone, label] = ["problem", "Agent was stopped"];
-      else [tone, label] = ["working", "Working now"];
+      if (last.status === "passed") [tone, label] = ["done good", "✓ Done and checked"];
+      else if (last.status === "failed") [tone, label] = ["problem bad", "Failed the check"];
+      else if (state.halted || agents[last.agent_id].status !== "active") [tone, label] = ["problem bad", "Stopped"];
+      else if (task.status === "open") {
+        [tone, label] = ["working busy", "Working now…"];
+        stop = button("Stop this helper", post(`agents/${last.agent_id}/stop`), "danger small");
+      }
     }
-    const card = box("div", "card " + tone, el("strong", `${i + 1}. ${JOBS[skill]}`),
-      el("div", last ? title(last.agent_id) : "No agent yet", "muted"), el("div", label));
-    tries.slice(0, -1).forEach(t => card.append(el("div",
-      `Earlier: ${title(t.agent_id)} ${t.status === "failed" ? "was rejected" : "was replaced"}`, "muted")));
-    return card;
+    const [border, colour] = tone.split(" ");
+    return el("li", "step " + (border || ""),
+      el("strong", "", `${i + 1}. ${name}`),
+      el("div", "muted small", last ? title(last.agent_id) : "Waiting for a helper"),
+      el("span", "tag " + (colour || ""), label),
+      ...tries.slice(0, -1).map(t => el("div", "muted small",
+        `${title(t.agent_id)} ${t.status === "failed" ? "failed the check" : "was replaced"}`)),
+      stop);
   }));
 }
 
-function drawTasks() {
-  if (!state.tasks.length) return $("tasks").replaceChildren(el("div", "No requests yet.", "card muted"));
-  $("tasks").replaceChildren(...state.tasks.map(task => {
-    const waiting = task.status === "awaiting_teacher";
-    const heading = waiting ? "Please review this plan" :
-      {open: "Agents are still working", approved: "You approved this plan", rejected: "You rejected this plan", failed: "No eligible agent could finish this"}[task.status];
-    const card = box("div", "card", el("h3", heading), el("div", `Question: ${task.question}`, "muted"));
-    task.plan.forEach(p => card.append(box("div", "card",
-      el("strong", p.student), el("p", p.why),
-      el("p", p.quote ? `Teacher's own words: “${p.quote}”` : ""),
-      box("div", "", ...p.actions.map(a => el("span", plain(a), "tag"))),
-      el("div", p.note ? `Agent's note (not checked by code): ${p.note}` : "", "muted"))));
-    if (waiting) card.append(
-      button("Approve plan", `tasks/${task.id}/approve`, {}, "primary"), " ",
-      button("Reject: wrong quote", `tasks/${task.id}/reject`, {fault: "quote"}, "danger"), " ",
-      button("Reject: unhelpful suggestions", `tasks/${task.id}/reject`, {fault: "help"}, "danger"), " ",
-      button("Reject: other reason", `tasks/${task.id}/reject`, {}, "danger"),
-      el("p", "Your decision changes the trust of the agent responsible.", "muted"));
-    return card;
-  }));
+function studentCard(p) {
+  return el("article", "card student",
+    el("div", "row between", el("h3", "", p.student),
+      el("div", "row", ...(p.signals || []).map(s => el("span", "tag busy", SIGNALS[s] || s)))),
+    el("p", "", p.why),
+    p.quote && el("blockquote", "quote", el("div", "muted small", "Their teacher wrote"), `“${p.quote}”`),
+    el("strong", "", "Suggested help"),
+    el("ul", "help", ...p.actions.map(a => el("li", "", HELP[a] || a))),
+    p.note && el("p", "muted small", `Helper's note (not checked): ${p.note}`));
 }
 
-function trustCell(agent) {
-  return box("div", "", ...Object.entries(agent.scores).map(([skill, score]) => {
-    const bar = el("span", undefined, score < 40 ? "low" : "");
-    bar.style.width = score + "%";
-    return box("div", "", el("div", `${score} out of 100`), box("div", "meter", bar),
-      el("div", skill === "coordinate" ? "" : agent.data_access[skill] === "records"
-        ? "can see records" : "no access to records", "muted"));
-  }));
+function decisionBar(task) {
+  const path = decision => `tasks/${task.id}/${decision}`;
+  if (choosingReason) return el("div", "card decide",
+    el("h3", "", "What was wrong?"),
+    el("p", "muted small", "The helper responsible loses trust."),
+    el("div", "row",
+      button("A quote was wrong", post(path("reject"), {fault: "quote"}), "danger"),
+      button("Suggestions not helpful", post(path("reject"), {fault: "help"}), "danger"),
+      button("Another reason (no penalty)", post(path("reject"), {})),
+      button("Back", () => { choosingReason = false; drawStudents(state.tasks[0]); })));
+  return el("div", "card decide",
+    el("div", "row between", el("strong", "", "Is this plan right?"),
+      el("div", "row",
+        button("Something’s wrong", () => { choosingReason = true; drawStudents(state.tasks[0]); }),
+        button("Approve plan", post(path("approve")), "primary"))));
 }
 
-function drawAgents() {
-  $("agents").replaceChildren(table(["Agent", "Job", "Trust", "Status", ""], state.agents.map(a => {
-    const [text, tone] = !a.approved ? ["Not approved", "busy"] :
-      a.status === "active" ? ["Active", "good"] : [title(a.status), "bad"];
-    const control = !a.approved ? button("Approve", `agents/${a.id}/approve`, {grant_level: "records"}) :
-      a.status === "active" ? button("Stop", `agents/${a.id}/stop`, {}, "danger") :
-      button("Resume", `agents/${a.id}/resume`);
-    return [
-      box("div", "", el("strong", title(a.id)), el("div", a.owner, "muted")),
-      a.skills.map(s => JOBS[s]).join(", "), trustCell(a), el("span", text, "tag " + tone), control];
-  })));
-  $("reviews").replaceChildren(...state.reviews.length ? [el("div",
-    `${state.reviews.length} review(s) received. Reviews are never counted in trust scores.`, "card muted")] : []);
+function drawStudents(task) {
+  if (!task || !task.plan.length) return $("students").replaceChildren(el("div", "card muted",
+    task && task.status === "open" ? "Students will appear here when all three steps are done."
+                                   : "No students to show yet."));
+  $("students").replaceChildren(...task.plan.map(studentCard),
+    ...task.status === "awaiting_teacher" ? [decisionBar(task)] : []);
+}
+
+function helperRow(a, skill, next) {
+  const score = a.scores[skill], canSee = a.data_access[skill] === "records";
+  const [text, tone, control] = !a.approved
+    ? ["Waiting for your approval", "busy", button("Allow", post(`agents/${a.id}/approve`, {grant_level: "records"}), "small")]
+    : a.status === "active" ? ["Active", "good", button("Stop", post(`agents/${a.id}/stop`), "danger small")]
+    : a.status === "frozen" ? ["Blocked: broke a rule", "bad", button("Unblock", post(`agents/${a.id}/resume`), "small")]
+    : ["Stopped by you", "bad", button("Restart", post(`agents/${a.id}/resume`), "small")];
+  const fill = el("span", score < 40 ? "low" : "");
+  fill.style.width = score + "%";
+  const row = el("div", "helper",
+    el("div", "", el("div", "row", el("strong", "", title(a.id)), next && el("span", "tag", "Next in line")),
+      el("div", "muted small", "Run by " + a.owner)),
+    el("div", "", el("div", "small", `Trust ${score} of 100`), el("div", "bar", fill, el("i")),
+      el("div", "muted small", skill === "coordinate" ? "Never sees student records"
+        : canSee ? "Can see student records" : "Cannot see student records")),
+    el("div", "", el("span", "tag " + tone, text), el("div", "", control)));
+  row.dataset.agent = a.id;
+  return row;
+}
+
+function drawHelpers() {
+  const groups = Object.entries(JOBS).map(([skill, job]) => {
+    const members = state.agents.filter(a => a.skills.includes(skill))
+      .sort((x, y) => y.scores[skill] - x.scores[skill] || x.id.localeCompare(y.id));
+    const next = skill !== "coordinate" &&
+      members.find(a => a.approved && a.status === "active" && a.data_access[skill] === "records");
+    return el("div", "card", el("h3", "", job), ...members.map(a => helperRow(a, skill, a === next)));
+  });
+  $("helpers").replaceChildren(
+    el("p", "muted", "Helpers earn trust by doing work that passes checks. Below 40 (the black mark) " +
+       "they cannot see student records."),
+    el("p", "muted small", state.reviews.length
+      ? `${state.reviews.length} review(s) received. Reviews never change trust.` : ""),
+    ...groups);
 }
 
 function drawLog() {
-  const rows = state.log.filter(e => $("everything").checked || !ROUTINE.has(e.action));
-  $("log").replaceChildren(table(["Time", "What", "Who", "Why"], rows.map(e => [
-    new Date(e.at * 1000).toLocaleTimeString(),
-    el("span", EVENTS[e.action] || e.action,
-       "tag " + (["work failed", "rejected", "frozen", "impersonation"].includes(e.action) ? "bad" :
-                 e.action === "work passed" ? "good" : "")),
-    title(e.actor), e.reason])));
+  const events = state.log.filter(e => $("everything").checked || !ROUTINE.has(e.action));
+  $("log").replaceChildren(...events.map(e => el("div", "event",
+    el("span", "muted small", new Date(e.at * 1000).toLocaleTimeString()),
+    el("div", "",
+      el("span", "tag " + (["work failed", "rejected", "frozen", "impersonation", "gave up"].includes(e.action) ? "bad"
+        : e.action === "work passed" ? "good" : ""), EVENTS[e.action] || e.action),
+      " ", el("strong", "", e.actor === "teacher" ? "" : title(e.actor)),
+      el("div", "muted small", inWords(e.reason))))));
+}
+
+function showTab(name) {
+  tab = name;
+  for (const b of document.querySelectorAll("[role=tab]")) {
+    b.setAttribute("aria-selected", b.dataset.tab === name);
+    $(b.dataset.tab).hidden = b.dataset.tab !== name;
+  }
 }
 
 function draw() {
+  const task = state.tasks[0];
   $("stopAll").hidden = state.halted;
-  $("resumeAll").hidden = !state.halted;
-  $("again").hidden = !state.can_ask || state.halted || state.tasks.some(t => t.status === "open");
-  drawSteps(state.tasks[0]);
-  drawTasks();
-  drawAgents();
+  drawBanner(task);
+  drawSteps(task);
+  drawStudents(task);
+  drawHelpers();
   drawLog();
 }
 
@@ -235,7 +330,7 @@ async function refresh() {
   try { state = await api("/admin/state"); }
   catch (error) { return setStatus(error.message, "bad"); }
   finally { loading = false; }
-  setStatus(state.halted ? "All agents stopped" : "Connected", state.halted ? "bad" : "good");
+  setStatus(state.halted ? "Stopped" : "Connected", state.halted ? "bad" : "good");
   $("signin").hidden = true;
   $("app").hidden = false;
   // Redraw only when something changed, so buttons do not move while being clicked.
@@ -245,10 +340,10 @@ async function refresh() {
 
 $("connect").onclick = () => { token = $("token").value.trim(); refresh(); };
 $("token").onkeydown = e => { if (e.key === "Enter") $("connect").click(); };
-$("again").onclick = () => send("tasks");
-$("stopAll").onclick = () => send("network/stop");
-$("resumeAll").onclick = () => send("network/resume");
+$("stopAll").onclick = post("network/stop");
 $("everything").onchange = () => state && drawLog();
+for (const b of document.querySelectorAll("[role=tab]")) b.onclick = () => showTab(b.dataset.tab);
+showTab(tab);
 setInterval(refresh, 1500);
 // The terminal link carries the token after "#", which browsers never send to a server.
 if (location.hash.startsWith("#token=")) {

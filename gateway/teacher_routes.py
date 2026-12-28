@@ -83,9 +83,11 @@ def teacher_routes(service: Service, admin_token: str, live_agents: bool = False
             plans = service.passed_output(task["id"], "plan_support")
             why = {r["student_id"]: checks.sentence(r["signals"], r["facts"])
                    for r in reasons["reasons"]} if reasons else {}
+            found = {r["student_id"]: r["signals"] for r in reasons["reasons"]} if reasons else {}
             quotes = {r["student_id"]: r["quote"] for r in reasons["reasons"]} if reasons else {}
             task["plan"] = [{"student": names.get(p["student_id"], p["student_id"]),
                              "why": why.get(p["student_id"], ""),
+                             "signals": found.get(p["student_id"], []),
                              "quote": quotes.get(p["student_id"], ""),
                              "actions": [a["code"] for a in p["actions"]], "note": p.get("note", "")}
                             for p in plans["plans"]] if plans else []

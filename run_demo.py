@@ -31,6 +31,7 @@ def load_env(path: str = ".env") -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serve", action="store_true", help="keep a dashboard running")
+    parser.add_argument("--port", type=int, default=8000, help="dashboard port, if 8000 is busy")
     parser.add_argument("--pause", type=float, default=0, help="seconds each agent waits before delivering")
     parser.add_argument("--one-process", action="store_true", help="run every agent inside this program")
     parser.add_argument("--supabase", action="store_true",
@@ -51,7 +52,7 @@ def main() -> None:
 
     token = secrets.token_urlsafe(16)
     world = World(store=store, admin_token=token) if one_process else None
-    url = network.serve(store, token, 8000 if args.serve else network.free_port(),
+    url = network.serve(store, token, args.port if args.serve else network.free_port(),
                         live_agents=not one_process)
     if not one_process:
         processes = network.start_agents(store, token, url, pause=args.pause)
