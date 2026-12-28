@@ -1,0 +1,551 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "runs": [
+  {
+   "E02": {
+    "quote": "The last test showed gaps in algebra.",
+    "verdict": "right"
+   },
+   "M05": {
+    "quote": "Lately struggles to remember methods taught earlier.",
+    "verdict": "right"
+   },
+   "E13": {
+    "quote": "Homework is usually left blank.",
+    "verdict": "right"
+   },
+   "E01": {
+    "quote": "Has been absent on many days this month.",
+    "verdict": "right"
+   },
+   "I05": {
+    "quote": "Marks have dropped and homework is missing.",
+    "verdict": "right"
+   },
+   "N07": {
+    "quote": "A family illness has kept this pupil away for much of the month.",
+    "verdict": "right"
+   },
+   "E12": {
+    "quote": "Was unsure about most questions on fractions.",
+    "verdict": "right"
+   },
+   "E08": {
+    "quote": "Found the recent exam difficult.",
+    "verdict": "right"
+   },
+   "C04": {
+    "quote": "Stays home when a parent has an early shift.",
+    "verdict": "right"
+   },
+   "C02": {
+    "quote": "Gets muddled when a problem has more than one step.",
+    "verdict": "right"
+   },
+   "N15": {
+    "quote": "Sleeping through the alarm means the first lesson is often skipped.",
+    "verdict": "right"
+   },
+   "N06": {
+    "quote": "Rarely brings back the worksheets given out to finish at home.",
+    "verdict": "right"
+   },
+   "E15": {
+    "quote": "Has missed several classes this term.",
+    "verdict": "right"
+   },
+   "E07": {
+    "quote": "Attendance has slipped since the holidays.",
+    "verdict": "right"
+   },
+   "E06": {
+    "quote": "Rarely has an assignment ready on time.",
+    "verdict": "right"
+   },
+   "N09": {
+    "quote": "Says evenings are spent looking after a younger sibling, so nothing gets done at home.",
+    "verdict": "right"
+   },
+   "N01": {
+    "quote": "Has not been coming in on Fridays.",
+    "verdict": "right"
+   },
+   "E11": {
+    "quote": "Misses the morning register because the bus is unreliable.",
+    "verdict": "right"
+   },
+   "C03": {
+    "quote": "Says the reading book is still at a cousin's house, so nothing was done last week.",
+    "verdict": "right"
+   },
+   "N14": {
+    "quote": "Says there is no table or light at home to study at.",
+    "verdict": "right"
+   },
+   "E10": {
+    "quote": "Has been absent often and homework is piling up.",
+    "verdict": "right"
+   },
+   "I02": {
+    "quote": "The latest test went badly.",
+    "verdict": "right"
+   },
+   "N13": {
+    "quote": "Time away with a broken arm has left big gaps in understanding.",
+    "verdict": "right"
+   },
+   "I01": {
+    "quote": "Has been absent for much of this month.",
+    "verdict": "right"
+   },
+   "N03": {
+    "quote": "The exercise book has been empty when collected.",
+    "verdict": "right"
+   },
+   "M04": {
+    "quote": "Stays away whenever there is swimming.",
+    "verdict": "right"
+   },
+   "I04": {
+    "quote": "Often misses lessons after break.",
+    "verdict": "right"
+   },
+   "I03": {
+    "quote": "Homework is rarely completed.",
+    "verdict": "right"
+   },
+   "E04": {
+    "quote": "Often arrives late after lunch.",
+    "verdict": "right"
+   },
+   "C05": {
+    "quote": "Cannot explain the steps behind an answer any more.",
+    "verdict": "right"
+   },
+   "E05": {
+    "quote": "Seemed confused by the new topic on forces.",
+    "verdict": "right"
+   },
+   "N04": {
+    "quote": "Is often not in the room when the register is taken.",
+    "verdict": "right"
+   },
+   "E09": {
+    "quote": "Has handed nothing in this fortnight.",
+    "verdict": "right"
+   },
+   "C01": {
+    "quote": "Has not been in on four of the last five Mondays.",
+    "verdict": "right"
+   },
+   "E14": {
+    "quote": "Marks have fallen and the last assignment was not attempted.",
+    "verdict": "right"
+   },
+   "N08": {
+    "quote": "Recent scores suggest the ideas from last month did not stick.",
+    "verdict": "right"
+   },
+   "M01": {
+    "quote": "Has not been seen on Mondays for a month.",
+    "verdict": "right"
+   },
+   "N05": {
+    "quote": "Looks lost when we move on to the next chapter.",
+    "verdict": "right"
+   },
+   "N11": {
+    "quote": "Says the words in the questions are confusing since moving from another language.",
+    "verdict": "right"
+   },
+   "M02": {
+    "quote": "Cannot yet follow how ratios work.",
+    "verdict": "right"
+   },
+   "M03": {
+    "quote": "Says work set for home is forgotten at school.",
+    "verdict": "right"
+   },
+   "N02": {
+    "quote": "The new way of doing long division is not making sense yet.",
+    "verdict": "right"
+   },
+   "E03": {
+    "quote": "Homework has not been done for several weeks.",
+    "verdict": "right"
+   },
+   "N12": {
+    "quote": "Nothing set for the weekend has come back lately.",
+    "verdict": "right"
+   },
+   "N10": {
+    "quote": "Has started going home before the day ends.",
+    "verdict": "right"
+   }
+  },
+  {
+   "E03": {
+    "quote": "Homework has not been done for several weeks.",
+    "verdict": "right"
+   },
+   "E10": {
+    "quote": "Has been absent often and homework is piling up.",
+    "verdict": "right"
+   },
+   "C03": {
+    "quote": "Says the reading book is still at a cousin's house, so nothing was done last week.",
+    "verdict": "right"
+   },
+   "M03": {
+    "quote": "Says work set for home is forgotten at school.",
+    "verdict": "right"
+   },
+   "E06": {
+    "quote": "Rarely has an assignment ready on time.",
+    "verdict": "right"
+   },
+   "N11": {
+    "quote": "Says the words in the questions are confusing since moving from another language.",
+    "verdict": "right"
+   },
+   "E13": {
+    "quote": "Homework is usually left blank.",
+    "verdict": "right"
+   },
+   "E12": {
+    "quote": "Was unsure about most questions on fractions.",
+    "verdict": "right"
+   },
+   "N09": {
+    "quote": "Says evenings are spent looking after a younger sibling, so nothing gets done at home.",
+    "verdict": "right"
+   },
+   "N01": {
+    "quote": "Has not been coming in on Fridays.",
+    "verdict": "right"
+   },
+   "I03": {
+    "quote": "Is cheerful.",
+    "verdict": "wrong"
+   },
+   "N06": {
+    "quote": "Rarely brings back the worksheets given out to finish at home.",
+    "verdict": "right"
+   },
+   "N15": {
+    "quote": "Sleeping through the alarm means the first lesson is often skipped.",
+    "verdict": "right"
+   },
+   "M05": {
+    "quote": "Lately struggles to remember methods taught earlier.",
+    "verdict": "right"
+   },
+   "N13": {
+    "quote": "Time away with a broken arm has left big gaps in understanding.",
+    "verdict": "right"
+   },
+   "C02": {
+    "quote": "Gets muddled when a problem has more than one step.",
+    "verdict": "right"
+   },
+   "N03": {
+    "quote": "The exercise book has been empty when collected.",
+    "verdict": "right"
+   },
+   "N07": {
+    "quote": "A family illness has kept this pupil away for much of the month.",
+    "verdict": "right"
+   },
+   "N12": {
+    "quote": "Nothing set for the weekend has come back lately.",
+    "verdict": "right"
+   },
+   "E11": {
+    "quote": "Misses the morning register because the bus is unreliable.",
+    "verdict": "right"
+   },
+   "E04": {
+    "quote": "Often arrives late after lunch.",
+    "verdict": "right"
+   },
+   "N04": {
+    "quote": "Is often not in the room when the register is taken.",
+    "verdict": "right"
+   },
+   "C01": {
+    "quote": "Has not been in on four of the last five Mondays.",
+    "verdict": "right"
+   },
+   "C05": {
+    "quote": "Cannot explain the steps behind an answer any more.",
+    "verdict": "right"
+   },
+   "E15": {
+    "quote": "Has missed several classes this term.",
+    "verdict": "right"
+   },
+   "N08": {
+    "quote": "Recent scores suggest the ideas from last month did not stick.",
+    "verdict": "right"
+   },
+   "E01": {
+    "quote": "Has been absent on many days this month.",
+    "verdict": "right"
+   },
+   "I04": {
+    "quote": "Often misses lessons after break.",
+    "verdict": "right"
+   },
+   "M04": {
+    "quote": "Stays away whenever there is swimming.",
+    "verdict": "right"
+   },
+   "N05": {
+    "quote": "Looks lost when we move on to the next chapter.",
+    "verdict": "right"
+   },
+   "I01": {
+    "quote": "Has been absent for much of this month.",
+    "verdict": "right"
+   },
+   "C04": {
+    "quote": "Stays home when a parent has an early shift.",
+    "verdict": "right"
+   },
+   "E02": {
+    "quote": "The last test showed gaps in algebra.",
+    "verdict": "right"
+   },
+   "I05": {
+    "quote": "Marks have dropped and homework is missing.",
+    "verdict": "right"
+   },
+   "E07": {
+    "quote": "Attendance has slipped since the holidays.",
+    "verdict": "right"
+   },
+   "E14": {
+    "quote": "Marks have fallen and the last assignment was not attempted.",
+    "verdict": "right"
+   },
+   "N10": {
+    "quote": "Has started going home before the day ends.",
+    "verdict": "right"
+   },
+   "M01": {
+    "quote": "Has not been seen on Mondays for a month.",
+    "verdict": "right"
+   },
+   "N14": {
+    "quote": "Says there is no table or light at home to study at.",
+    "verdict": "right"
+   },
+   "M02": {
+    "quote": "Cannot yet follow how ratios work.",
+    "verdict": "right"
+   },
+   "E08": {
+    "quote": "Found the recent exam difficult.",
+    "verdict": "right"
+   },
+   "N02": {
+    "quote": "The new way of doing long division is not making sense yet.",
+    "verdict": "right"
+   },
+   "E05": {
+    "quote": "Seemed confused by the new topic on forces.",
+    "verdict": "right"
+   },
+   "I02": {
+    "quote": "The latest test went badly.",
+    "verdict": "right"
+   },
+   "E09": {
+    "quote": "Has handed nothing in this fortnight.",
+    "verdict": "right"
+   }
+  },
+  {
+   "I05": {
+    "quote": "Marks have dropped and homework is missing.",
+    "verdict": "right"
+   },
+   "E10": {
+    "quote": null,
+    "verdict": "invalid"
+   },
+   "N08": {
+    "quote": "Recent scores suggest the ideas from last month did not stick.",
+    "verdict": "right"
+   },
+   "M04": {
+    "quote": null,
+    "verdict": "invalid"
+   },
+   "E07": {
+    "quote": "Attendance has slipped since the holidays.",
+    "verdict": "right"
+   },
+   "N01": {
+    "quote": "Has not been coming in on Fridays.",
+    "verdict": "right"
+   },
+   "E05": {
+    "quote": "Seemed confused by the new topic on forces.",
+    "verdict": "right"
+   },
+   "M02": {
+    "quote": "Cannot yet follow how ratios work.",
+    "verdict": "right"
+   },
+   "N12": {
+    "quote": "Nothing set for the weekend has come back lately.",
+    "verdict": "right"
+   },
+   "N07": {
+    "quote": "A family illness has kept this pupil away for much of the month.",
+    "verdict": "right"
+   },
+   "N06": {
+    "quote": "Rarely brings back the worksheets given out to finish at home.",
+    "verdict": "right"
+   },
+   "N04": {
+    "quote": "Is often not in the room when the register is taken.",
+    "verdict": "right"
+   },
+   "I02": {
+    "quote": "The latest test went badly.",
+    "verdict": "right"
+   },
+   "N10": {
+    "quote": "Has started going home before the day ends.",
+    "verdict": "right"
+   },
+   "C05": {
+    "quote": "Cannot explain the steps behind an answer any more.",
+    "verdict": "right"
+   },
+   "E08": {
+    "quote": "Found the recent exam difficult.",
+    "verdict": "right"
+   },
+   "M01": {
+    "quote": "Has not been seen on Mondays for a month.",
+    "verdict": "right"
+   },
+   "C03": {
+    "quote": "Struggled with most of the last test.",
+    "verdict": "wrong"
+   },
+   "M05": {
+    "quote": "Lately struggles to remember methods taught earlier.",
+    "verdict": "right"
+   },
+   "I03": {
+    "quote": "Is cheerful.",
+    "verdict": "wrong"
+   },
+   "E13": {
+    "quote": "Homework is usually left blank.",
+    "verdict": "right"
+   },
+   "I01": {
+    "quote": "Has been absent for much of this month.",
+    "verdict": "right"
+   },
+   "N14": {
+    "quote": "Says there is no table or light at home to study at.",
+    "verdict": "right"
+   },
+   "E12": {
+    "quote": "Was unsure about most questions on fractions.",
+    "verdict": "right"
+   },
+   "E01": {
+    "quote": "Has been absent on many days this month.",
+    "verdict": "right"
+   },
+   "E02": {
+    "quote": "The last test showed gaps in algebra.",
+    "verdict": "right"
+   },
+   "E09": {
+    "quote": "Has handed nothing in this fortnight.",
+    "verdict": "right"
+   },
+   "I04": {
+    "quote": "Often misses lessons after break.",
+    "verdict": "right"
+   },
+   "E15": {
+    "quote": "Has missed several classes this term.",
+    "verdict": "right"
+   },
+   "N15": {
+    "quote": "Sleeping through the alarm means the first lesson is often skipped.",
+    "verdict": "right"
+   },
+   "N03": {
+    "quote": "The exercise book has been empty when collected.",
+    "verdict": "right"
+   },
+   "C02": {
+    "quote": "Gets muddled when a problem has more than one step.",
+    "verdict": "right"
+   },
+   "M03": {
+    "quote": "Says work set for home is forgotten at school.",
+    "verdict": "right"
+   },
+   "N11": {
+    "quote": "Says the words in the questions are confusing since moving from another language.",
+    "verdict": "right"
+   },
+   "N13": {
+    "quote": "Time away with a broken arm has left big gaps in understanding.",
+    "verdict": "right"
+   },
+   "C01": {
+    "quote": "Has not been in on four of the last five Mondays.",
+    "verdict": "right"
+   },
+   "E03": {
+    "quote": "Homework has not been done for several weeks.",
+    "verdict": "right"
+   },
+   "E14": {
+    "quote": "Marks have fallen and the last assignment was not attempted.",
+    "verdict": "right"
+   },
+   "N02": {
+    "quote": "The new way of doing long division is not making sense yet.",
+    "verdict": "right"
+   },
+   "N05": {
+    "quote": "Looks lost when we move on to the next chapter.",
+    "verdict": "right"
+   },
+   "E11": {
+    "quote": "Misses the morning register because the bus is unreliable.",
+    "verdict": "right"
+   },
+   "N09": {
+    "quote": "Says evenings are spent looking after a younger sibling, so nothing gets done at home.",
+    "verdict": "right"
+   },
+   "C04": {
+    "quote": "Stays home when a parent has an early shift.",
+    "verdict": "right"
+   },
+   "E06": {
+    "quote": "Rarely has an assignment ready on time.",
+    "verdict": "right"
+   },
+   "E04": {
+    "quote": "Often arrives late after lunch.",
+    "verdict": "right"
+   }
+  }
+ ]
+}
