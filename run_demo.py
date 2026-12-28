@@ -13,7 +13,7 @@ import httpx
 
 import network
 from agents import workflow
-from agents.gemini import GeminiQuotePicker, GeminiWriter
+from agents.gemini import GeminiQuoteJudge, GeminiQuotePicker, GeminiWriter
 from gateway.store import Store
 from world import World
 
@@ -70,6 +70,8 @@ def main() -> None:
         if key := os.environ.get("GEMINI_API_KEY"):
             world.planner.writer = GeminiWriter(key)
             world.explainer.picker = GeminiQuotePicker(key)
+            for name in ("quote-reviewer", "quote-reviewer-2"):
+                world.workers[name].judge = GeminiQuoteJudge(key)
         workflow.run(world.coordinator, world.workers, task_id, pause=args.pause)
         print(f"Quotes chosen using: {world.explainer.source}")
         print(f"Support plan written using: {world.planner.source}")

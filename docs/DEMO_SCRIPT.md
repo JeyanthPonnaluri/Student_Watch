@@ -18,6 +18,8 @@ Run `python run_demo.py --serve --pause 8`, open the link, then press Enter in t
 - When the banner says **Your turn**, show a student: the reasons, the teacher's words and the suggested
   help. Say: "The AI chose this sentence. Code checked that the teacher really wrote it."
   Only say this if the terminal printed `quotes chosen using: model`.
+- Point at step 3: "A helper from another owner gives a second opinion on each quote, because code
+  cannot judge that. It can only warn me."
 - Click **Something's wrong**, then **Suggestions not helpful**. Say: "Code cannot judge advice, so the
   teacher does. Only the planner loses trust." Click **Ask again**: Support Planner 2 takes the job.
   Click **Approve plan**.
@@ -50,3 +52,6 @@ planner's note, which the teacher has to judge."
 | Where is the partner chosen? | `agents/workflow.py`, and `/discover` in `gateway/agent_routes.py` |
 | How do the agents run and talk? | `network.py` starts them; `agents/process.py` is one agent's loop |
 | What does the AI model actually do? | `agents/gemini.py`: picks approved actions, writes a note and picks a sentence from the teacher's comment |
+| Why agents, if code can check the answer? | Checkable work is where a new agent earns access safely. What code cannot check gets a second agent and then the teacher |
+| Where is the AI? | It chooses the quote, words the advice and judges the quote. It never decides who is flagged |
+| Who checks the reviewer? | Only the teacher's decision: `score_reviewer` in `gateway/teacher_routes.py` |

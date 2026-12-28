@@ -35,7 +35,7 @@
   #banner.bad { background: var(--bad-bg); color: var(--ink); }
   #banner p { margin: 6px 0 0; } #banner button { margin-top: 14px; }
 
-  .steps { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .steps { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .step { background: #fff; border: 1px solid var(--line); border-top: 5px solid var(--line); border-radius: 12px; padding: 14px; }
   .step.done { border-top-color: var(--good); } .step.working { border-top-color: #d99300; }
   .step.problem { border-top-color: var(--bad); }
@@ -58,6 +58,7 @@
   .bar i { position: absolute; left: 40%; top: -3px; width: 2px; height: 14px; background: var(--ink); }
   .event { display: grid; grid-template-columns: 80px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
   [hidden] { display: none !important; }
+  @media (max-width: 760px) { .steps { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 620px) {
     .steps, .helper { grid-template-columns: 1fr; }
     .decide { position: static; }
@@ -104,9 +105,11 @@
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const STEPS = {find_signals: "Find students", explain_signals: "Explain why", plan_support: "Suggest help"};
+const STEPS = {find_signals: "Find students", explain_signals: "Explain why",
+               check_quotes: "Second opinion", plan_support: "Suggest help"};
 const JOBS = {coordinate: "Picks which helper does each job", find_signals: "Find students who may need support",
-              explain_signals: "Explain why, with the teacher's words", plan_support: "Suggest how to help"};
+              explain_signals: "Explain why, with the teacher's words", plan_support: "Suggest how to help",
+              check_quotes: "Give a second opinion on the quotes"};
 const SIGNALS = {attendance: "Low attendance", marks_drop: "Marks dropped", missed_homework: "Missed homework"};
 const HELP = {family_check_in: "Check in with the family", attendance_mentor: "Give them an attendance mentor",
               catch_up_class: "Invite them to a catch-up class", peer_study_group: "Add them to a study group",
@@ -134,12 +137,13 @@ const title = id => id.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1
 // Turns a log line written for the record into one written for a person.
 function inWords(text) {
   const jobs = {find_signals: "finding students", explain_signals: "explaining",
-                plan_support: "suggesting help", coordinate: "choosing helpers"};
+                plan_support: "suggesting help", coordinate: "choosing helpers",
+                check_quotes: "second opinion"};
   let out = text.replace(/^task \d+:? /, "").replace(/ -> /, " → ");
   // Longest id first, so "signal-finder-2" is not read as "signal-finder".
   for (const id of state.agents.map(a => a.id).filter(id => id.includes("-")).sort((a, b) => b.length - a.length))
     out = out.replaceAll(id, title(id));
-  out = out.replace(/\b(find_signals|explain_signals|plan_support|coordinate)\b/g, code => jobs[code]);
+  out = out.replace(/\b(find_signals|explain_signals|plan_support|coordinate|check_quotes)\b/g, code => jobs[code]);
   return out.charAt(0).toUpperCase() + out.slice(1);
 }
 
@@ -202,9 +206,10 @@ function drawSteps(task) {
   $("steps").replaceChildren(...Object.entries(STEPS).map(([skill, name], i) => {
     const tries = task ? task.steps.filter(s => s.skill === skill) : [];
     const last = tries.at(-1);
-    let tone = "", label = "Not started", stop = null;
+    let tone = "", label = task && task.status !== "open" ? "Skipped" : "Not started", stop = null;
     if (last) {
-      if (last.status === "passed") [tone, label] = ["done good", "✓ Done and checked"];
+      if (last.status === "passed")
+        [tone, label] = ["done good", skill === "check_quotes" ? "✓ Done" : "✓ Done and checked"];
       else if (last.status === "failed") [tone, label] = ["problem bad", "Failed the check"];
       else if (state.halted || agents[last.agent_id].status !== "active") [tone, label] = ["problem bad", "Stopped"];
       else if (task.status === "open") {
@@ -229,6 +234,7 @@ function studentCard(p) {
       el("div", "row", ...(p.signals || []).map(s => el("span", "tag busy", SIGNALS[s] || s)))),
     el("p", "", p.why),
     p.quote && el("blockquote", "quote", el("div", "muted small", "Their teacher wrote"), `“${p.quote}”`),
+    p.doubted && el("p", "tag bad", "Second opinion: this quote may not explain the flag"),
     el("strong", "", "Suggested help"),
     el("ul", "help", ...p.actions.map(a => el("li", "", HELP[a] || a))),
     p.note && el("p", "muted small", `Helper's note (not checked): ${p.note}`));
@@ -253,7 +259,7 @@ function decisionBar(task) {
 
 function drawStudents(task) {
   if (!task || !task.plan.length) return $("students").replaceChildren(el("div", "card muted",
-    task && task.status === "open" ? "Students will appear here when all three steps are done."
+    task && task.status === "open" ? "Students will appear here when all the steps are done."
                                    : "No students to show yet."));
   $("students").replaceChildren(...task.plan.map(studentCard),
     ...task.status === "awaiting_teacher" ? [decisionBar(task)] : []);

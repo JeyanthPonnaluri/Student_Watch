@@ -98,8 +98,17 @@ def plan_support(output: dict, records: list[dict]) -> list[str]:
     return problems
 
 
+def check_quotes(output: dict, records: list[dict]) -> list[str]:
+    """Only the shape can be checked: which flagged students' quotes are doubted, and nothing else."""
+    doubts = output["doubts"]
+    problems = _only(output, "doubts")
+    if not isinstance(doubts, list) or len(doubts) != len(set(doubts)) or set(doubts) - set(expected_flags(records)):
+        problems.append("doubts must list flagged students, each once")
+    return problems
+
+
 CHECKERS = {"find_signals": find_signals, "explain_signals": explain_signals,
-            "plan_support": plan_support}
+            "plan_support": plan_support, "check_quotes": check_quotes}
 
 
 def run(skill: str, output: dict, records: list[dict]) -> list[str]:

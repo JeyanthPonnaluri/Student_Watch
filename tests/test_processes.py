@@ -37,7 +37,7 @@ def test_agent_processes_are_not_handed_the_schools_secrets(monkeypatch):
     for role, *_ in ROSTER:
         environment = network.agent_environment(role)
         assert "SUPABASE_DB_URL" not in environment
-        assert ("GEMINI_API_KEY" in environment) == (role in ("reason-checker", "support-planner"))
+        assert ("GEMINI_API_KEY" in environment) == (role in ("reason-checker", "support-planner", "quote-reviewer"))
 
 
 @pytest.mark.parametrize("stop, resume", [("network/stop", "network/resume"),

@@ -15,8 +15,8 @@ from gateway import policy
 from world import ROLES
 
 from . import workflow
-from .gemini import GeminiQuotePicker, GeminiWriter
-from .workers import Coordinator, ReasonChecker, SupportPlanner
+from .gemini import GeminiQuoteJudge, GeminiQuotePicker, GeminiWriter
+from .workers import Coordinator, QuoteReviewer, ReasonChecker, SupportPlanner
 
 POLL_SECONDS = 0.3
 DELIVERY_TIMEOUT = 60  # longer than the slowest model call
@@ -86,7 +86,8 @@ def work(agent, pause: float) -> None:
         time.sleep(pause)  # gives a person time to press Stop during a live demo
         submitted = agent.call("POST", f"/tasks/{job['task_id']}/submit", {"output": output})
         if submitted.status_code == 200 and (source := getattr(agent, "source", None)):
-            what = "quotes chosen" if "explain_signals" in agent.skills else "support plan written"
+            what = {"explain_signals": "quotes chosen", "check_quotes": "quotes reviewed",
+                    "plan_support": "support plan written"}[agent.skills[0]]
             print(f"    [{agent.id}] {what} using: {source}", flush=True)
 
 
@@ -106,6 +107,8 @@ def main() -> None:
             agent.writer = GeminiWriter(key)
         if isinstance(agent, ReasonChecker):
             agent.picker = GeminiQuotePicker(key)
+        if isinstance(agent, QuoteReviewer):
+            agent.judge = GeminiQuoteJudge(key)
     agent.register().raise_for_status()
 
     step = coordinate if policy.SKILLS[0] in agent.skills else work

@@ -1,4 +1,4 @@
-"""LangGraph chain: find -> explain -> plan, choosing the partner for each step at run time."""
+"""LangGraph chain: find -> explain -> second opinion -> plan, choosing the partner for each step at run time."""
 
 import time
 from typing import TypedDict
@@ -14,6 +14,7 @@ class State(TypedDict):
     task_id: int
     done: list[str]
     failed: bool
+    owners: dict[str, str]  # who did each step, so the reviewer can be independent
 
 
 def in_process(workers: dict, pause: float):
@@ -33,13 +34,21 @@ def build(coordinator: Coordinator, workers: dict | None, pause: float = 0, repo
     """`workers` maps agent id to the object that can run it here; None means they run elsewhere."""
     deliver = deliver or in_process(workers, pause)
 
+    # The second opinion comes after the quotes and before the plan.
+    chain = (*policy.WORK_SKILLS[:2], policy.REVIEW_SKILL, *policy.WORK_SKILLS[2:])
+
     def step(skill: str):
         def node(state: State) -> State:
             tried: set[str] = set()
             while True:
                 candidates = [c for c in coordinator.discover(skill)
                               if (workers is None or c["id"] in workers) and c["id"] not in tried]
+                if skill == policy.REVIEW_SKILL:
+                    candidates = [c for c in candidates if c["owner"] != state["owners"].get("explain_signals")]
                 if not candidates:
+                    if skill == policy.REVIEW_SKILL:  # advice only: the teacher still decides
+                        report(f"  {skill}: no independent reviewer, carrying on without one")
+                        return state
                     report(f"  {skill}: no eligible agent left")
                     return {**state, "failed": True}
                 best = candidates[0]
@@ -57,19 +66,20 @@ def build(coordinator: Coordinator, workers: dict | None, pause: float = 0, repo
                 passed, feedback = deliver(best["id"], state["task_id"], skill)
                 if passed:
                     report(f"    passed: {feedback}")
-                    return {**state, "done": state["done"] + [skill]}
+                    return {**state, "done": state["done"] + [skill],
+                            "owners": {**state["owners"], skill: best["owner"]}}
                 report(f"    {best['id']} did not deliver: {feedback}; looking for another")
 
         return node
 
     graph = StateGraph(State)
-    for skill in policy.WORK_SKILLS:
+    for skill in chain:
         graph.add_node(skill, step(skill))
-    graph.add_edge(START, policy.WORK_SKILLS[0])
-    for current, following in zip(policy.WORK_SKILLS, policy.WORK_SKILLS[1:] + (END,)):
+    graph.add_edge(START, chain[0])
+    for current, following in zip(chain, chain[1:] + (END,)):
         graph.add_conditional_edges(current, lambda s, nxt=following: END if s["failed"] else nxt)
     return graph.compile()
 
 
 def run(coordinator: Coordinator, workers: dict | None, task_id: int, **options) -> State:
-    return build(coordinator, workers, **options).invoke({"task_id": task_id, "done": [], "failed": False})
+    return build(coordinator, workers, **options).invoke({"task_id": task_id, "done": [], "failed": False, "owners": {}})

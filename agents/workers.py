@@ -119,6 +119,31 @@ class SupportPlanner(Agent):
         return {"student_id": flag["student_id"], "actions": actions, "note": note}, valid
 
 
+class QuoteReviewer(Agent):
+    """A second opinion from another owner: does each quote actually explain its flag?"""
+
+    skills = ["check_quotes"]
+    judge = None  # e.g. agents.gemini.GeminiQuoteJudge
+    source = "keyword rule"
+
+    def work(self, data: dict) -> dict:
+        records = data.get("records", [])
+        verdicts, self.source = {}, "keyword rule"
+        if self.judge and records:
+            try:
+                verdicts = self.judge([(r["signals"], r["quote"]) for r in records])
+                self.source = "model"
+            except Exception as error:  # an outage or odd reply must not stop the task
+                self.source = f"keyword rule (model failed: {type(error).__name__})"
+        return {"doubts": [r["student_id"] for n, r in enumerate(records)
+                           if not verdicts.get(n, mentions(r["quote"], r["signals"]))]}
+
+
+def mentions(sentence: str, signals: list[str]) -> bool:
+    """Whether the sentence uses any word linked to the flag."""
+    return bool({w for s in signals for w in KEYWORDS[s]} & set(re.findall(r"[a-z]+", sentence.lower())))
+
+
 class Coordinator(Agent):
     """Picks partners and hands out work. It never receives student data."""
 

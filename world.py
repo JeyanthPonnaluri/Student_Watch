@@ -4,7 +4,7 @@ import secrets
 
 from fastapi.testclient import TestClient
 
-from agents.workers import Coordinator, ReasonChecker, SignalFinder, SupportPlanner
+from agents.workers import Coordinator, QuoteReviewer, ReasonChecker, SignalFinder, SupportPlanner
 from gateway import trust
 from gateway.app import create_app
 from gateway.store import Store
@@ -26,9 +26,13 @@ ROSTER = (
     ("reason-checker", "reason-checker-2", BACKUP_SCORE, BACKUP_OWNER),
     ("support-planner", "support-planner-2", BACKUP_SCORE, BACKUP_OWNER),
     ("signal-finder", "new-finder", None, BACKUP_OWNER),
+    # Reviewers from both owners, so there is always one independent of whoever picked the quotes.
+    ("quote-reviewer", "quote-reviewer", SAMPLE_SCORE, BACKUP_OWNER),
+    ("quote-reviewer", "quote-reviewer-2", BACKUP_SCORE, SCHOOL),
 )
 ROLES = {"coordinator": Coordinator, "signal-finder": SignalFinder,
-         "reason-checker": ReasonChecker, "support-planner": SupportPlanner}
+         "reason-checker": ReasonChecker, "support-planner": SupportPlanner,
+         "quote-reviewer": QuoteReviewer}
 
 
 class World:

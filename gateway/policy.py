@@ -11,11 +11,17 @@ LEAK_PENALTY = 50
 TEACHER_BONUS = 5
 TEACHER_PENALTY = 20
 TEACHER_FAULTS = {"quote": "explain_signals", "help": "plan_support"}
+REVIEWER_RIGHT = 5   # the teacher agreed with the reviewer about the quotes
+REVIEWER_WRONG = 10  # it warned about a plan the teacher approved, or missed a wrong quote
 
 CLOCK_SKEW_SECONDS = 60
 
-SKILLS = ("coordinate", "find_signals", "explain_signals", "plan_support")
-WORK_SKILLS = SKILLS[1:]
+# The three steps whose output code can check exactly, in order.
+WORK_SKILLS = ("find_signals", "explain_signals", "plan_support")
+# A second opinion on what code cannot check: does the chosen quote explain the flag?
+# It only warns the teacher, and its trust moves only when the teacher decides.
+REVIEW_SKILL = "check_quotes"
+SKILLS = ("coordinate", *WORK_SKILLS, REVIEW_SKILL)
 
 # What the owner (the school) may grant an agent. Names are never given to agents.
 GRANTS = ("aggregate", "records")

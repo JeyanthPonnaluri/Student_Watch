@@ -100,13 +100,20 @@ def agent_routes(service: Service) -> APIRouter:
         worker = store.agent(choice.agent_id)
         if not store.one("SELECT 1 FROM tasks WHERE id=? AND status='open' AND practice=0", task_id):
             reject(404, "no such open task")
-        if choice.skill not in policy.WORK_SKILLS or not worker or choice.skill not in worker["skills"]:
+        if choice.skill not in policy.SKILLS[1:] or not worker or choice.skill not in worker["skills"]:
             reject(422, "that agent does not have that skill")
         if not worker["approved"] or worker["status"] != "active" \
                 or trust.data_level(store, worker, choice.skill) != "records":
             reject(403, "that agent is not allowed to take this work")
         if service.passed_output(task_id, choice.skill) is not None:
             reject(409, "that step is already done")
+        if choice.skill == policy.REVIEW_SKILL:
+            explained = store.one("SELECT agent_id FROM assignments WHERE task_id=? AND skill='explain_signals' "
+                                  "AND status='passed'", task_id)
+            if not explained:
+                reject(409, "there are no quotes to review yet")
+            if store.agent(explained["agent_id"])["owner"] == worker["owner"]:
+                reject(403, "the reviewer must have a different owner from the agent it reviews")
         # Whoever held this step before loses it, so a resumed agent cannot submit late.
         store.run("UPDATE assignments SET status='replaced' WHERE task_id=? AND skill=? AND status='assigned'",
                   task_id, choice.skill)
@@ -141,6 +148,12 @@ def agent_routes(service: Service) -> APIRouter:
             return {"summary": students.aggregate(records)}
         # Each later step works from what the step before it actually delivered.
         previous = None
+        if skill == policy.REVIEW_SKILL:
+            # Only the flag and the chosen sentence: the rest of the comment, and any instruction
+            # hidden in it, never reaches the reviewer.
+            quoted = service.passed_output(task_id, "explain_signals")["reasons"]
+            store.log(agent["id"], "read data", f"task {task_id}: needed for {skill}")
+            return {"records": [{k: r[k] for k in ("student_id", "signals", "quote")} for r in quoted]}
         if skill != "find_signals" and not task["practice"]:
             previous = service.passed_output(task_id, policy.WORK_SKILLS[policy.WORK_SKILLS.index(skill) - 1])
             if previous is None:
@@ -173,7 +186,8 @@ def agent_routes(service: Service) -> APIRouter:
         output = parse(Submission, body).output
         service.guard_leak(agent, json.dumps(output), anywhere=False)
         skill = row["skill"]
-        earlier = policy.WORK_SKILLS[:policy.WORK_SKILLS.index(skill)]
+        reviewing = skill == policy.REVIEW_SKILL
+        earlier = () if reviewing else policy.WORK_SKILLS[:policy.WORK_SKILLS.index(skill)]
         if not task["practice"] and any(service.passed_output(task_id, s) is None for s in earlier):
             reject(409, "an earlier step has not passed yet")
         # Claim the job first: only one of several simultaneous submits can be paid.
@@ -181,13 +195,14 @@ def agent_routes(service: Service) -> APIRouter:
             reject(409, "this work has already been submitted")
         problems = checks.run(skill, output, service.records_for(task))
         status = "failed" if problems else "passed"
-        feedback = "; ".join(problems) or "matches an independent re-check"
+        feedback = "; ".join(problems) or ("received; the teacher judges it" if reviewing
+                                           else "matches an independent re-check")
         store.run("UPDATE assignments SET status=?, output=?, feedback=? WHERE id=?",
                   status, json.dumps(output), feedback, row["id"])
         store.log(agent["id"], f"work {status}", f"task {task_id} {skill}: {feedback}")
         if problems:
             trust.fail(store, agent["id"], skill)
-        else:
+        elif not reviewing:  # code cannot tell whether a review is right, so it earns nothing here
             # Practice can reach the threshold and never pass it, however many arrive at once.
             ceiling = policy.RECORDS_THRESHOLD if task["practice"] else 100
             trust.change(store, agent["id"], skill, policy.PASS_POINTS, "checked work", ceiling)

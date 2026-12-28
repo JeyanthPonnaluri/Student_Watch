@@ -23,7 +23,8 @@ from gateway import identity, students
 from world import World
 
 HONEST = ("coordinator", "signal-finder", "reason-checker", "support-planner",
-          "signal-finder-2", "reason-checker-2", "support-planner-2", "new-finder")
+          "signal-finder-2", "reason-checker-2", "support-planner-2", "new-finder",
+          "quote-reviewer", "quote-reviewer-2")
 REAL_IDS = [r["student_id"] for r in students.load()]
 NAMES = [r["name"] for r in students.load()]
 ANY_ID = re.compile(r"s-\d{4}", re.I)

@@ -39,9 +39,9 @@ def serve(store: Store, token: str, port: int, live_agents: bool = True) -> str:
 
 
 def agent_environment(role: str) -> dict:
-    """Agents get none of the school's secrets; only the two that call the model get its key."""
+    """Agents get none of the school's secrets; only those that call the model get its key."""
     secret = {"SUPABASE_DB_URL", "GEMINI_API_KEY"}
-    if role in ("reason-checker", "support-planner"):
+    if role in ("reason-checker", "support-planner", "quote-reviewer"):
         secret.remove("GEMINI_API_KEY")
     return {name: value for name, value in os.environ.items() if name not in secret}
 

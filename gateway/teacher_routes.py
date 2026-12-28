@@ -1,5 +1,7 @@
 """Routes for the teacher. All of them need the admin token."""
 
+import json
+
 from fastapi import APIRouter, Depends, Request
 
 from . import auth, checks, policy, students, trust
@@ -69,7 +71,20 @@ def teacher_routes(service: Service, admin_token: str, live_agents: bool = False
             row = store.one("SELECT agent_id FROM assignments WHERE task_id=? AND skill=? AND status='passed'",
                             task_id, skill)
             trust.change(store, row["agent_id"], skill, points, f"teacher {status} task {task_id}")
+        score_reviewer(task_id, decision, fault)
         return {"ok": True}
+
+    def score_reviewer(task_id: int, decision: str, fault: str) -> None:
+        """The reviewer is right if it warned and the teacher found a wrong quote, or neither did."""
+        row = store.one("SELECT agent_id, output FROM assignments WHERE task_id=? AND skill=? AND status='passed'",
+                        task_id, policy.REVIEW_SKILL)
+        if not row or (decision == "reject" and fault != "quote"):
+            return  # a rejection for another reason says nothing about the quotes
+        warned = bool(json.loads(row["output"])["doubts"])
+        right = warned == (fault == "quote")
+        trust.change(store, row["agent_id"], policy.REVIEW_SKILL,
+                     policy.REVIEWER_RIGHT if right else -policy.REVIEWER_WRONG,
+                     f"teacher {'agreed' if right else 'disagreed'} with its review of task {task_id}")
 
     @router.get("/admin/state")
     def state():
@@ -81,6 +96,8 @@ def teacher_routes(service: Service, admin_token: str, live_agents: bool = False
                                       "WHERE task_id=? ORDER BY id", task["id"])
             reasons = service.passed_output(task["id"], "explain_signals")
             plans = service.passed_output(task["id"], "plan_support")
+            review = service.passed_output(task["id"], policy.REVIEW_SKILL)
+            doubted = set(review["doubts"]) if review else set()
             why = {r["student_id"]: checks.sentence(r["signals"], r["facts"])
                    for r in reasons["reasons"]} if reasons else {}
             found = {r["student_id"]: r["signals"] for r in reasons["reasons"]} if reasons else {}
@@ -88,6 +105,7 @@ def teacher_routes(service: Service, admin_token: str, live_agents: bool = False
             task["plan"] = [{"student": names.get(p["student_id"], p["student_id"]),
                              "why": why.get(p["student_id"], ""),
                              "signals": found.get(p["student_id"], []),
+                             "doubted": p["student_id"] in doubted,
                              "quote": quotes.get(p["student_id"], ""),
                              "actions": [a["code"] for a in p["actions"]], "note": p.get("note", "")}
                             for p in plans["plans"]] if plans else []
