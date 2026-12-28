@@ -31,6 +31,9 @@ Add your own entries as you go, especially what you changed or rejected.
 - Added a quote upgrade: each student has a made-up teacher comment, Gemini picks the sentence
   that explains a flag, and the gateway rejects any quote that is not that student's own sentence.
   A first keyword rule matched "late" inside "lately"; tests caught it.
+- Quote test (`evals/`): a second AI agent wrote the harness. My first labels were picked at random,
+  so they were thrown out. Claude then wrote the labels for cases it had also written, so the
+  scores show agreement between AIs, not with a teacher. It did show a prompt injection working.
 
 ## What I changed or rejected
 I chose Early Warning over a study-helper idea; added LangGraph
