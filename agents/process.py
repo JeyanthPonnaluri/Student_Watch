@@ -22,12 +22,37 @@ POLL_SECONDS = 0.3
 DELIVERY_TIMEOUT = 60  # longer than the slowest model call
 
 
-def over_the_network(coordinator: Coordinator, pause: float):
+STOPPED = ("the network has been stopped", "agent is stopped", "agent is frozen")
+
+
+class PatientCoordinator(Coordinator):
+    """A teacher's stop is a pause, not a failure: wait for it to be lifted, then carry on."""
+
+    waited = 0.0  # seconds spent stopped, which do not count against a delivery
+
+    def call(self, method: str, path: str, payload: dict | None = None):
+        parent = os.getppid()
+        while stopped(response := super().call(method, path, payload)):
+            started = time.time()
+            # Ask on a quiet route until the stop is lifted, so the activity log does not fill up.
+            while stopped(super().call("GET", "/tasks/open")):
+                if os.getppid() != parent:
+                    raise SystemExit
+                time.sleep(POLL_SECONDS)
+            self.waited += time.time() - started
+        return response
+
+
+def stopped(response) -> bool:
+    return response.status_code == 403 and response.json().get("detail") in STOPPED
+
+
+def over_the_network(coordinator: PatientCoordinator, pause: float):
     """Wait for the chosen agent, in its own process, to deliver through the gateway."""
 
     def deliver(agent_id: str, task_id: int, skill: str) -> tuple[bool, str]:
-        deadline = time.time() + DELIVERY_TIMEOUT + pause
-        while time.time() < deadline:
+        deadline = time.time() + DELIVERY_TIMEOUT + pause - coordinator.waited
+        while time.time() < deadline + coordinator.waited:
             response = coordinator.call("GET", f"/tasks/{task_id}/steps/{skill}")
             if response.status_code != 200:
                 return False, response.json()["detail"]
@@ -42,7 +67,7 @@ def over_the_network(coordinator: Coordinator, pause: float):
     return deliver
 
 
-def coordinate(coordinator: Coordinator, pause: float) -> None:
+def coordinate(coordinator: PatientCoordinator, pause: float) -> None:
     response = coordinator.call("GET", "/tasks/open")
     for task in response.json() if response.status_code == 200 else []:
         state = workflow.run(coordinator, None, task["id"], deliver=over_the_network(coordinator, pause),
@@ -74,7 +99,8 @@ def main() -> None:
     parser.add_argument("--pause", type=float, default=0)
     args = parser.parse_args()
 
-    agent = ROLES[args.role](httpx.Client(base_url=args.url, timeout=30), args.id, owner=args.owner)
+    role = PatientCoordinator if args.role == "coordinator" else ROLES[args.role]
+    agent = role(httpx.Client(base_url=args.url, timeout=30), args.id, owner=args.owner)
     if key := os.environ.get("GEMINI_API_KEY"):  # given only to the agents that use it
         if isinstance(agent, SupportPlanner):
             agent.writer = GeminiWriter(key)

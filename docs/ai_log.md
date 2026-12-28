@@ -40,6 +40,9 @@ Add your own entries as you go, especially what you changed or rejected.
   one large file. The AI's first launcher handed every agent the database password and model key
   through the environment; it caught this on rereading and fixed it, with a test.
 
+- Asked what to improve, the AI spotted in the code, then confirmed by running it, that Stop all
+  followed by Resume all left a task stuck for good. Fixed, with tests.
+
 ## What I changed or rejected
 I chose Early Warning over a study-helper idea; added LangGraph
 although the AI said it would not improve speed; added Supabase and Gemini; and had the dashboard

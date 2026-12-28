@@ -57,6 +57,8 @@ same code as the first choice and differs only in owner and history.
   Reviews are shown and never counted.
 - **Newcomers:** earn a first score on synthetic practice data, never above 40.
 - **Control:** stop one agent or the whole network; it applies to the next request, mid-task included.
+  A task interrupted by stopping the network or the coordinator carries on after you resume. With
+  `--one-process` or `--supabase` it does not, and you need a new task.
 
 ## Attack results
 

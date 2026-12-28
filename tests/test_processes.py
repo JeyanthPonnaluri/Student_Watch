@@ -3,6 +3,7 @@
 import time
 
 import httpx
+import pytest
 
 import network
 from gateway.store import Store
@@ -37,3 +38,36 @@ def test_agent_processes_are_not_handed_the_schools_secrets(monkeypatch):
         environment = network.agent_environment(role)
         assert "SUPABASE_DB_URL" not in environment
         assert ("GEMINI_API_KEY" in environment) == (role in ("reason-checker", "support-planner"))
+
+
+@pytest.mark.parametrize("stop, resume", [("network/stop", "network/resume"),
+                                          ("agents/coordinator/stop", "agents/coordinator/resume")])
+def test_a_task_carries_on_after_a_stop_is_lifted(monkeypatch, stop, resume):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    store, token = Store(), "test-token"
+    url = network.serve(store, token, network.free_port())
+    processes = network.start_agents(store, token, url, pause=1)
+    try:
+        with httpx.Client(base_url=url, headers={"x-admin-token": token}) as teacher:
+            def task():
+                return teacher.get("/admin/state").json()["tasks"][0]
+
+            def wait_for(condition, seconds=40):
+                deadline = time.time() + seconds
+                while not condition(task()):
+                    assert time.time() < deadline, task()
+                    time.sleep(0.1)
+
+            teacher.post("/admin/tasks", json={})
+            wait_for(lambda t: t["steps"])
+            teacher.post(f"/admin/{stop}")
+            time.sleep(3)  # long enough for the agent to finish and, on a network stop, be refused
+            assert task()["status"] == "open"
+            teacher.post(f"/admin/{resume}")
+            wait_for(lambda t: t["status"] != "open")
+            assert task()["status"] == "awaiting_teacher"
+        refusals = store.all("SELECT id FROM log WHERE actor='coordinator' AND action='rejected'")
+        assert len(refusals) <= 2  # waiting must not flood the activity log
+    finally:
+        for process in processes:
+            process.terminate()
