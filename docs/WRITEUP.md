@@ -35,6 +35,7 @@ proof, and simultaneous requests are untested.
 - Rewritten or encoded student ids get past the leak check. An altered copy is
   still blocked if it has real ids, but its source is hidden.
 - A quote is checked to be real, not relevant. The planner's note is unchecked free text.
+- Simultaneous practice requests can push a score past 40.
 - The top agent gets all the work, so backups rarely gain score.
 
 ## Left out, and why
