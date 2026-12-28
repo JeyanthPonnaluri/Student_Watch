@@ -30,11 +30,33 @@ def test_a_reviewer_that_always_doubts_gets_one_rewrite_and_no_more():
     assert world.score("reason-checker-2", "explain_signals") == 45  # a rewrite earns nothing
 
 
-def test_only_questioned_quotes_change():
-    world = World()
-    run(world, lambda cases: {n: n != 0 for n in range(len(cases))})  # doubts the first, both times
-    plan = world.client.get("/admin/state", headers={"x-admin-token": world.token}).json()["tasks"][0]["plan"]
-    assert [bool(p["replaced_quote"]) for p in plan] == [True, False, False, False, False]
+def plan(world):
+    return world.client.get("/admin/state", headers={"x-admin-token": world.token}).json()["tasks"][0]["plan"]
+
+
+def test_an_accepted_rewrite_replaces_only_the_questioned_quote():
+    world, rounds = World(), []
+
+    def doubt_the_first_once(cases):
+        rounds.append(cases)
+        return {n: n != 0 or len(rounds) > 1 for n in range(len(cases))}
+
+    run(world, doubt_the_first_once)
+    assert [bool(p["replaced_quote"]) for p in plan(world)] == [True, False, False, False, False]
+    assert not any(p["doubted"] for p in plan(world))
+
+
+def test_a_rewrite_that_is_also_doubted_leaves_the_first_quote_with_a_warning():
+    world, seen = World(), []
+
+    def doubt_the_first_always(cases):
+        seen.append(cases[0][1])
+        return {n: n != 0 for n in range(len(cases))}
+
+    run(world, doubt_the_first_always)
+    shown = plan(world)[0]
+    assert seen[0] != seen[1]  # a different sentence was tried
+    assert shown["quote"] == seen[0] and shown["doubted"] and not shown["replaced_quote"]
 
 
 def test_no_rewrite_without_a_doubt():

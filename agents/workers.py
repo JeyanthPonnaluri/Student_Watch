@@ -173,6 +173,7 @@ class Coordinator(Agent):
             if skill not in a["skills"] or a["id"] in offered:
                 continue
             why = ("not approved" if not a["approved"] else a["status"] if a["status"] != "active"
+                   else "not independent of the work, or already tried" if a["data_access"][skill] == "records"
                    else f"score {a['scores'][skill]}, owner allows {a['owner_allows']}")
             notes.append(f"{a['id']} ({why})")
         return ", ".join(notes)

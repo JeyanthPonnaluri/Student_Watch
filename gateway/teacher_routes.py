@@ -103,9 +103,14 @@ def teacher_routes(service: Service, admin_token: str, live_agents: bool = False
             why = {r["student_id"]: checks.sentence(r["signals"], r["facts"])
                    for r in reasons["reasons"]} if reasons else {}
             found = {r["student_id"]: r["signals"] for r in reasons["reasons"]} if reasons else {}
+            facts = {r["student_id"]: r["facts"] for r in reasons["reasons"]} if reasons else {}
             quotes = {r["student_id"]: r["quote"] for r in reasons["reasons"]} if reasons else {}
+            # A rewrite replaces the first quote only if the reviewer accepts it: a false alarm
+            # would otherwise force a worse sentence on the teacher.
+            quotes.update({student: first[student] for student in doubted & set(first)})
             task["plan"] = [{"student": names.get(p["student_id"], p["student_id"]),
                              "why": why.get(p["student_id"], ""),
+                             "facts": facts.get(p["student_id"], {}),
                              "signals": found.get(p["student_id"], []),
                              "doubted": p["student_id"] in doubted,
                              "replaced_quote": first.get(p["student_id"], "")
