@@ -1,4 +1,4 @@
-"""LangGraph chain: find -> explain -> second opinion -> plan, choosing the partner for each step at run time."""
+"""LangGraph chain: find -> explain -> second opinion (-> one rewrite) -> plan, choosing the partner for each step at run time."""
 
 import time
 from typing import TypedDict
@@ -14,7 +14,7 @@ class State(TypedDict):
     task_id: int
     done: list[str]
     failed: bool
-    owners: dict[str, str]  # who did each step, so the reviewer can be independent
+    by: dict[str, dict]  # who did each step, so reviews and rewrites go to someone else
 
 
 def in_process(workers: dict, pause: float):
@@ -37,17 +37,21 @@ def build(coordinator: Coordinator, workers: dict | None, pause: float = 0, repo
     # The second opinion comes after the quotes and before the plan.
     chain = (*policy.WORK_SKILLS[:2], policy.REVIEW_SKILL, *policy.WORK_SKILLS[2:])
 
-    def step(skill: str):
+    def step(skill: str, rewrite: bool = False):
+        optional = rewrite or skill == policy.REVIEW_SKILL  # advice: the teacher still decides
+
         def node(state: State) -> State:
             tried: set[str] = set()
             while True:
                 candidates = [c for c in coordinator.discover(skill)
                               if (workers is None or c["id"] in workers) and c["id"] not in tried]
                 if skill == policy.REVIEW_SKILL:
-                    candidates = [c for c in candidates if c["owner"] != state["owners"].get("explain_signals")]
+                    candidates = [c for c in candidates if c["owner"] != state["by"]["explain_signals"]["owner"]]
+                if rewrite:
+                    candidates = [c for c in candidates if c["id"] != state["by"][skill]["id"]]
                 if not candidates:
-                    if skill == policy.REVIEW_SKILL:  # advice only: the teacher still decides
-                        report(f"  {skill}: no independent reviewer, carrying on without one")
+                    if optional:
+                        report(f"  {skill}: nobody else can {'rewrite' if rewrite else 'review'}, carrying on")
                         return state
                     report(f"  {skill}: no eligible agent left")
                     return {**state, "failed": True}
@@ -67,19 +71,33 @@ def build(coordinator: Coordinator, workers: dict | None, pause: float = 0, repo
                 if passed:
                     report(f"    passed: {feedback}")
                     return {**state, "done": state["done"] + [skill],
-                            "owners": {**state["owners"], skill: best["owner"]}}
+                            "by": {**state["by"], skill: {"id": best["id"], "owner": best["owner"]}}}
                 report(f"    {best['id']} did not deliver: {feedback}; looking for another")
 
         return node
 
+    find, explain, plan = policy.WORK_SKILLS
+    review = policy.REVIEW_SKILL
     graph = StateGraph(State)
-    for skill in chain:
-        graph.add_node(skill, step(skill))
-    graph.add_edge(START, chain[0])
-    for current, following in zip(chain, chain[1:] + (END,)):
-        graph.add_conditional_edges(current, lambda s, nxt=following: END if s["failed"] else nxt)
+    for name, node in ((find, step(find)), (explain, step(explain)), (review, step(review)),
+                       ("rewrite", step(explain, rewrite=True)), ("recheck", step(review)), (plan, step(plan))):
+        graph.add_node(name, node)
+
+    def unless_failed(following: str):
+        return lambda state: END if state["failed"] else following
+
+    graph.add_edge(START, find)
+    graph.add_conditional_edges(find, unless_failed(explain), [explain, END])
+    graph.add_conditional_edges(explain, unless_failed(review), [review, END])
+    # A doubted quote goes back once, to a different agent, and the new one is reviewed again.
+    graph.add_conditional_edges(review, lambda s: "rewrite" if coordinator.needs_revision(s["task_id"]) else plan,
+                                ["rewrite", plan])
+    graph.add_conditional_edges("rewrite", lambda s: plan if coordinator.needs_revision(s["task_id"]) else "recheck",
+                                [plan, "recheck"])
+    graph.add_edge("recheck", plan)
+    graph.add_edge(plan, END)
     return graph.compile()
 
 
 def run(coordinator: Coordinator, workers: dict | None, task_id: int, **options) -> State:
-    return build(coordinator, workers, **options).invoke({"task_id": task_id, "done": [], "failed": False, "owners": {}})
+    return build(coordinator, workers, **options).invoke({"task_id": task_id, "done": [], "failed": False, "by": {}})

@@ -41,10 +41,26 @@ class Service:
             reject(403, "you have no open assignment on this task")
         return task, row
 
+    def passed(self, task_id: int, skill: str) -> list[dict]:
+        """Accepted work for a step, newest first."""
+        return self.store.all("SELECT id, agent_id, output FROM assignments WHERE task_id=? AND skill=? "
+                              "AND status='passed' ORDER BY id DESC", task_id, skill)
+
     def passed_output(self, task_id: int, skill: str) -> dict | None:
-        row = self.store.one("SELECT output FROM assignments WHERE task_id=? AND skill=? AND status='passed'",
-                        task_id, skill)
-        return json.loads(row["output"]) if row else None
+        rows = self.passed(task_id, skill)
+        return json.loads(rows[0]["output"]) if rows else None
+
+    def needs_revision(self, task_id: int) -> bool:
+        """The quotes get one rewrite, if the reviewer doubts any and the plan has not been started."""
+        review = self.passed_output(task_id, policy.REVIEW_SKILL)
+        return bool(review and review["doubts"]
+                    and len(self.passed(task_id, "explain_signals")) == 1
+                    and not self.store.one("SELECT 1 FROM assignments WHERE task_id=? AND skill='plan_support'",
+                                           task_id))
+
+    def review_is_stale(self, task_id: int) -> bool:
+        review, quotes = self.passed(task_id, policy.REVIEW_SKILL), self.passed(task_id, "explain_signals")
+        return bool(review and quotes and quotes[0]["id"] > review[0]["id"])
 
     def guard_leak(self, sender: dict, text: str, anywhere: bool) -> None:
         """Freeze the sender on a leak. In free-form text, any student id at all is one."""

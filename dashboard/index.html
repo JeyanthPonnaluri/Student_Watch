@@ -223,7 +223,8 @@ function drawSteps(task) {
       el("div", "muted small", last ? title(last.agent_id) : "Waiting for a helper"),
       el("span", "tag " + (colour || ""), label),
       ...tries.slice(0, -1).map(t => el("div", "muted small",
-        `${title(t.agent_id)} ${t.status === "failed" ? "failed the check" : "was replaced"}`)),
+        `${title(t.agent_id)} ${t.status === "failed" ? "failed the check"
+          : t.status === "passed" ? "answered first" : "was replaced"}`)),
       stop);
   }));
 }
@@ -234,6 +235,8 @@ function studentCard(p) {
       el("div", "row", ...(p.signals || []).map(s => el("span", "tag busy", SIGNALS[s] || s)))),
     el("p", "", p.why),
     p.quote && el("blockquote", "quote", el("div", "muted small", "Their teacher wrote"), `“${p.quote}”`),
+    p.replaced_quote && el("p", "muted small",
+      `Changed after a second opinion. First choice was: “${p.replaced_quote}”`),
     p.doubted && el("p", "tag bad", "Second opinion: this quote may not explain the flag"),
     el("strong", "", "Suggested help"),
     el("ul", "help", ...p.actions.map(a => el("li", "", HELP[a] || a))),

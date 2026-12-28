@@ -13,7 +13,8 @@ def world():
 
 
 def run(world, judge=None):
-    world.workers["quote-reviewer"].judge = judge
+    for name in START:
+        world.workers[name].judge = judge
     task_id = world.new_task()
     assert not workflow.run(world.coordinator, world.workers, task_id, report=lambda *_: None)["failed"]
     return task_id
@@ -23,8 +24,17 @@ def plan(world):
     return world.client.get("/admin/state", headers={"x-admin-token": world.token}).json()["tasks"][0]["plan"]
 
 
-def reviewer_score(world):
-    return world.score("quote-reviewer", "check_quotes")
+START = {"quote-reviewer": 50, "quote-reviewer-2": 45}
+
+
+def reviewers(world):
+    """Who reviewed, in order. A rewrite is rechecked by the reviewer independent of its new author."""
+    return [r["agent_id"] for r in
+            world.store.all("SELECT agent_id FROM assignments WHERE skill='check_quotes' ORDER BY id")]
+
+
+def changes(world):
+    return {name: world.score(name, "check_quotes") - START[name] for name in START}
 
 
 def doubt_first(cases):
@@ -46,21 +56,22 @@ def test_the_reviewer_sees_only_the_flag_and_the_quote(world):
 def test_a_doubt_reaches_the_teacher_but_changes_nobodys_trust(world):
     run(world, doubt_first)
     assert [p["doubted"] for p in plan(world)] == [True, False, False, False, False]
-    assert reviewer_score(world) == 50  # code cannot tell whether it was right
+    assert changes(world) == {"quote-reviewer": 0, "quote-reviewer-2": 0}  # code cannot tell who was right
     assert world.score("reason-checker", "explain_signals") == 60
 
 
-@pytest.mark.parametrize("judge, decision, fault, expected", [
-    (doubt_first, "reject", "quote", 55),   # warned, and the teacher agreed
-    (agree, "approve", "", 55),             # saw no problem, and nor did the teacher
-    (doubt_first, "approve", "", 40),       # false alarm
-    (agree, "reject", "quote", 40),         # missed a wrong quote
-    (agree, "reject", "help", 50),          # says nothing about the quotes
+@pytest.mark.parametrize("judge, decision, fault, change", [
+    (doubt_first, "reject", "quote", 5),    # warned, and the teacher agreed
+    (agree, "approve", "", 5),              # saw no problem, and nor did the teacher
+    (doubt_first, "approve", "", -10),      # false alarm
+    (agree, "reject", "quote", -10),        # missed a wrong quote
+    (agree, "reject", "help", 0),           # says nothing about the quotes
 ])
-def test_only_the_teachers_decision_moves_the_reviewers_trust(world, judge, decision, fault, expected):
+def test_only_the_teachers_decision_moves_the_reviewers_trust(world, judge, decision, fault, change):
     task_id = run(world, judge)
     assert world.admin(f"tasks/{task_id}/{decision}", {"fault": fault}).status_code == 200
-    assert reviewer_score(world) == expected
+    last = reviewers(world)[-1]
+    assert changes(world) == {name: change if name == last else 0 for name in START}
 
 
 def test_the_reviewer_must_have_a_different_owner(world):

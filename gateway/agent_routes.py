@@ -73,6 +73,12 @@ def agent_routes(service: Service) -> APIRouter:
             reject(404, "that step has not been assigned")
         return {**row, "agent_status": store.agent(row["agent_id"])["status"]}
 
+    @router.get("/tasks/{task_id}/revision")
+    def revision(task_id: int, auth_=Depends(quiet_request)):
+        """Only yes or no: the coordinator never learns which students are involved."""
+        coordinating(auth_[0])
+        return {"needed": service.needs_revision(task_id)}
+
     @router.post("/tasks/{task_id}/give-up")
     def give_up(task_id: int, auth_=Depends(agent_request)):
         """No eligible agent could finish, so the teacher is told instead of left waiting."""
@@ -105,14 +111,18 @@ def agent_routes(service: Service) -> APIRouter:
         if not worker["approved"] or worker["status"] != "active" \
                 or trust.data_level(store, worker, choice.skill) != "records":
             reject(403, "that agent is not allowed to take this work")
-        if service.passed_output(task_id, choice.skill) is not None:
+        redo = (choice.skill == "explain_signals" and service.needs_revision(task_id)
+                or choice.skill == policy.REVIEW_SKILL and service.review_is_stale(task_id))
+        if service.passed_output(task_id, choice.skill) is not None and not redo:
             reject(409, "that step is already done")
+        if redo and choice.skill == "explain_signals" \
+                and service.passed(task_id, choice.skill)[0]["agent_id"] == worker["id"]:
+            reject(403, "a rewrite must go to a different agent")
         if choice.skill == policy.REVIEW_SKILL:
-            explained = store.one("SELECT agent_id FROM assignments WHERE task_id=? AND skill='explain_signals' "
-                                  "AND status='passed'", task_id)
+            explained = service.passed(task_id, "explain_signals")
             if not explained:
                 reject(409, "there are no quotes to review yet")
-            if store.agent(explained["agent_id"])["owner"] == worker["owner"]:
+            if store.agent(explained[0]["agent_id"])["owner"] == worker["owner"]:
                 reject(403, "the reviewer must have a different owner from the agent it reviews")
         # Whoever held this step before loses it, so a resumed agent cannot submit late.
         store.run("UPDATE assignments SET status='replaced' WHERE task_id=? AND skill=? AND status='assigned'",
@@ -172,6 +182,12 @@ def agent_routes(service: Service) -> APIRouter:
                 flagged = {f["student_id"]: f["signals"] for f in previous["flags"]}
             result = {"records": [{**students.without_name(r), "signals": flagged[r["student_id"]]}
                                   for r in records if r["student_id"] in flagged]}
+            if not task["practice"] and service.needs_revision(task_id):
+                doubted = set(service.passed_output(task_id, policy.REVIEW_SKILL)["doubts"])
+                chosen = {r["student_id"]: r["quote"]
+                          for r in service.passed_output(task_id, "explain_signals")["reasons"]}
+                for r in result["records"]:  # keep what was not questioned, avoid what was
+                    r["rejected" if r["student_id"] in doubted else "keep"] = chosen[r["student_id"]]
         else:
             if previous:
                 flagged = {r["student_id"]: r["signals"] for r in previous["reasons"]}
@@ -193,6 +209,7 @@ def agent_routes(service: Service) -> APIRouter:
         # Claim the job first: only one of several simultaneous submits can be paid.
         if not store.changed("UPDATE assignments SET status='checking' WHERE id=? AND status='assigned'", row["id"]):
             reject(409, "this work has already been submitted")
+        rewrite = skill == "explain_signals" and bool(service.passed(task_id, skill))
         problems = checks.run(skill, output, service.records_for(task))
         status = "failed" if problems else "passed"
         feedback = "; ".join(problems) or ("received; the teacher judges it" if reviewing
@@ -202,7 +219,7 @@ def agent_routes(service: Service) -> APIRouter:
         store.log(agent["id"], f"work {status}", f"task {task_id} {skill}: {feedback}")
         if problems:
             trust.fail(store, agent["id"], skill)
-        elif not reviewing:  # code cannot tell whether a review is right, so it earns nothing here
+        elif not (reviewing or rewrite):  # nothing for opinions, or for work a second opinion reopened
             # Practice can reach the threshold and never pass it, however many arrive at once.
             ceiling = policy.RECORDS_THRESHOLD if task["practice"] else 100
             trust.change(store, agent["id"], skill, policy.PASS_POINTS, "checked work", ceiling)

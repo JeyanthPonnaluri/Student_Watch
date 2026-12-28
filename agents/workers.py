@@ -51,6 +51,12 @@ def keyword_quote(comment: str, signals: list[str]) -> str:
     return max(sentences(comment), key=lambda part: len(set(words) & set(re.findall(r"[a-z]+", part.lower()))))
 
 
+def without(comment: str, rejected: str | None) -> str:
+    """The comment minus a questioned sentence, unless that would leave nothing."""
+    rest = [part for part in sentences(comment) if part != rejected]
+    return " ".join(rest) or comment
+
+
 class ReasonChecker(Agent):
     """Picks the facts and a teacher's quote behind each flag. The gateway checks both."""
 
@@ -61,23 +67,28 @@ class ReasonChecker(Agent):
     def work(self, data: dict) -> dict:
         records = data.get("records", [])
         picked, self.source = {}, "keyword rule"
-        if self.picker and records:
+        # On a rewrite, only the questioned quotes are chosen again, without the questioned sentence.
+        comments = {n: without(r["teacher_comment"], r.get("rejected"))
+                    for n, r in enumerate(records) if "keep" not in r}
+        if self.picker and comments:
             try:
-                picked = self.picker([(r["signals"], r["teacher_comment"]) for r in records])
+                numbers = list(comments)
+                found = self.picker([(records[n]["signals"], comments[n]) for n in numbers])
+                picked = {numbers[i]: quote for i, quote in found.items() if 0 <= i < len(numbers)}
                 self.source = "model"
             except Exception as error:  # an outage or odd reply must not stop the task
                 self.source = f"keyword rule (model failed: {type(error).__name__})"
         reasons, replaced = [], 0
         for number, r in enumerate(records):
-            quote = picked.get(number)
+            quote = r.get("keep") or picked.get(number)
             # Use the model's choice only if it really is a sentence from this comment.
-            if quote not in sentences(r["teacher_comment"]):
+            if "keep" not in r and quote not in sentences(comments[number]):
                 replaced += self.source == "model"
-                quote = keyword_quote(r["teacher_comment"], r["signals"])
+                quote = keyword_quote(comments[number], r["signals"])
             reasons.append({"student_id": r["student_id"], "signals": r["signals"], "quote": quote,
                             "facts": {name: r[name] for s in r["signals"] for name in FACTS[s]}})
         if replaced:
-            self.source = f"model, with the keyword rule for {replaced} of {len(records)}"
+            self.source = f"model, with the keyword rule for {replaced} of {len(comments)}"
         return {"reasons": reasons}
 
 
@@ -165,6 +176,10 @@ class Coordinator(Agent):
                    else f"score {a['scores'][skill]}, owner allows {a['owner_allows']}")
             notes.append(f"{a['id']} ({why})")
         return ", ".join(notes)
+
+    def needs_revision(self, task_id: int) -> bool:
+        response = self.call("GET", f"/tasks/{task_id}/revision")
+        return response.status_code == 200 and response.json()["needed"]
 
     def assign(self, task_id: int, skill: str, agent_id: str, reason: str):
         return self.call("POST", f"/tasks/{task_id}/assign",
