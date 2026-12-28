@@ -35,6 +35,11 @@ Add your own entries as you go, especially what you changed or rejected.
   so they were thrown out. Claude then wrote the labels for cases it had also written, so the
   scores show agreement between AIs, not with a teacher. It did show a prompt injection working.
 
+- After the AI rated the project against the problem statement, I approved three changes: each agent
+  in its own process, a fix for simultaneous practice requests passing 40, and splitting the gateway's
+  one large file. The AI's first launcher handed every agent the database password and model key
+  through the environment; it caught this on rereading and fixed it, with a test.
+
 ## What I changed or rejected
 I chose Early Warning over a study-helper idea; added LangGraph
 although the AI said it would not improve speed; added Supabase and Gemini; and had the dashboard

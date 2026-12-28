@@ -13,6 +13,22 @@ from gateway.store import Store
 SAMPLE_SCORE = 50
 BACKUP_SCORE = 45
 BACKUP_OWNER = "Riverside Tutors (made up)"
+SCHOOL = "Greenfield School"
+
+# (role, agent id, sample score, owner): a second choice for every job, and a newcomer
+# that has not earned access yet.
+ROSTER = (
+    ("coordinator", "coordinator", SAMPLE_SCORE, SCHOOL),
+    ("signal-finder", "signal-finder", SAMPLE_SCORE, SCHOOL),
+    ("reason-checker", "reason-checker", SAMPLE_SCORE, SCHOOL),
+    ("support-planner", "support-planner", SAMPLE_SCORE, SCHOOL),
+    ("signal-finder", "signal-finder-2", BACKUP_SCORE, BACKUP_OWNER),
+    ("reason-checker", "reason-checker-2", BACKUP_SCORE, BACKUP_OWNER),
+    ("support-planner", "support-planner-2", BACKUP_SCORE, BACKUP_OWNER),
+    ("signal-finder", "new-finder", None, BACKUP_OWNER),
+)
+ROLES = {"coordinator": Coordinator, "signal-finder": SignalFinder,
+         "reason-checker": ReasonChecker, "support-planner": SupportPlanner}
 
 
 class World:
@@ -21,15 +37,10 @@ class World:
         self.token = admin_token or secrets.token_urlsafe(16)
         self.client = client or TestClient(create_app(self.store, self.token))
         self.workers = {}
-        self.coordinator = self.add(Coordinator, "coordinator", score=SAMPLE_SCORE)
-        self.finder = self.add(SignalFinder, "signal-finder", score=SAMPLE_SCORE)
-        self.explainer = self.add(ReasonChecker, "reason-checker", score=SAMPLE_SCORE)
-        self.planner = self.add(SupportPlanner, "support-planner", score=SAMPLE_SCORE)
-        # A second choice for every job, and a newcomer that has not earned access yet.
-        for kind, agent_id in ((SignalFinder, "signal-finder-2"), (ReasonChecker, "reason-checker-2"),
-                               (SupportPlanner, "support-planner-2")):
-            self.add(kind, agent_id, score=BACKUP_SCORE, owner=BACKUP_OWNER)
-        self.add(SignalFinder, "new-finder", owner=BACKUP_OWNER)
+        for role, agent_id, score, owner in ROSTER:
+            self.add(ROLES[role], agent_id, score=score, owner=owner)
+        self.coordinator, self.finder, self.explainer, self.planner = (
+            self.workers[name] for name in ("coordinator", "signal-finder", "reason-checker", "support-planner"))
 
     def admin(self, path: str, body: dict | None = None):
         return self.client.post(f"/admin/{path}", json=body or {}, headers={"x-admin-token": self.token})

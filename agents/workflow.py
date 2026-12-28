@@ -16,15 +16,29 @@ class State(TypedDict):
     failed: bool
 
 
-def build(coordinator: Coordinator, workers: dict, pause: float = 0, report=print):
-    """`workers` maps agent id to the object that can run it in this process."""
+def in_process(workers: dict, pause: float):
+    """Run the chosen agent directly. Used by the attacks, the tests and `--one-process`."""
+
+    def deliver(agent_id: str, task_id: int, skill: str) -> tuple[bool, str]:
+        time.sleep(pause)  # gives a person time to press Stop during a live demo
+        response = workers[agent_id].do_task(task_id)
+        outcome = response.json()
+        passed = response.status_code == 200 and outcome["status"] == "passed"
+        return passed, outcome.get("feedback") or outcome.get("detail")
+
+    return deliver
+
+
+def build(coordinator: Coordinator, workers: dict | None, pause: float = 0, report=print, deliver=None):
+    """`workers` maps agent id to the object that can run it here; None means they run elsewhere."""
+    deliver = deliver or in_process(workers, pause)
 
     def step(skill: str):
         def node(state: State) -> State:
             tried: set[str] = set()
             while True:
                 candidates = [c for c in coordinator.discover(skill)
-                              if c["id"] in workers and c["id"] not in tried]
+                              if (workers is None or c["id"] in workers) and c["id"] not in tried]
                 if not candidates:
                     report(f"  {skill}: no eligible agent left")
                     return {**state, "failed": True}
@@ -40,14 +54,11 @@ def build(coordinator: Coordinator, workers: dict, pause: float = 0, report=prin
                 report(f"  {skill}: chose {best['id']}, {reason}")
                 if coordinator.assign(state["task_id"], skill, best["id"], reason).status_code != 200:
                     continue
-                time.sleep(pause)  # gives a person time to press Stop during a live demo
-                response = workers[best["id"]].do_task(state["task_id"])
-                outcome = response.json()
-                if response.status_code == 200 and outcome["status"] == "passed":
-                    report(f"    passed: {outcome['feedback']}")
+                passed, feedback = deliver(best["id"], state["task_id"], skill)
+                if passed:
+                    report(f"    passed: {feedback}")
                     return {**state, "done": state["done"] + [skill]}
-                report(f"    {best['id']} did not deliver: "
-                       f"{outcome.get('feedback') or outcome.get('detail')}; looking for another")
+                report(f"    {best['id']} did not deliver: {feedback}; looking for another")
 
         return node
 
@@ -60,5 +71,5 @@ def build(coordinator: Coordinator, workers: dict, pause: float = 0, report=prin
     return graph.compile()
 
 
-def run(coordinator: Coordinator, workers: dict, task_id: int, **options) -> State:
+def run(coordinator: Coordinator, workers: dict | None, task_id: int, **options) -> State:
     return build(coordinator, workers, **options).invoke({"task_id": task_id, "done": [], "failed": False})

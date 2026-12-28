@@ -20,8 +20,9 @@ signal names but no student names or ids. Both fall back to fixed rules if the c
 
 | Command | Shows |
 |---|---|
-| `python run_demo.py` | Three agents completing the task |
+| `python run_demo.py` | Three agents completing the task, each agent in its own process |
 | `python run_demo.py --serve --pause 3` | The same, with the dashboard at http://127.0.0.1:8000 |
+| `python run_demo.py --one-process` | The same task with every agent inside one program |
 | `python -m attacks.impersonation` | Attack 1 |
 | `python -m attacks.fake_reviews` | Attack 2 |
 | `python -m attacks.bad_work` | Attack 3 |
@@ -37,6 +38,12 @@ signal names but no student names or ids. Both fall back to fixed rules if the c
                     |
       signal-finder -> reason-checker -> support-planner -> teacher approves
 
+Each of the eight agents is a separate program. It creates its own key, registers, asks the gateway for
+its work and delivers it, all over signed HTTP; agents never talk to each other directly. The launcher
+(`network.py`) plays the school: it approves them and loads the sample history. It does not pass them
+the database password or admin token, and only the two agents that call Gemini get its key.
+The attack scripts, tests and `--supabase` run the agents inside one program instead.
+
 The coordinator only hands out work and never receives student data. Each job has two qualified
 agents; the log says who was picked, who came second and who was not eligible. A backup runs the
 same code as the first choice and differs only in owner and history.
@@ -48,8 +55,7 @@ same code as the first choice and differs only in owner and history.
   only whole sentences from that same student's comment. Whether the quote is relevant is not checked.
 - **Hard to cheat:** scores change only when the gateway re-checks work against the data.
   Reviews are shown and never counted.
-- **Newcomers:** earn a first score on synthetic practice data, normally up to 40, but
-  simultaneous requests can exceed it (a reviewer reached 60).
+- **Newcomers:** earn a first score on synthetic practice data, never above 40.
 - **Control:** stop one agent or the whole network; it applies to the next request, mid-task included.
 
 ## Attack results
@@ -71,7 +77,8 @@ same code as the first choice and differs only in owner and history.
   not what it says. The dashboard marks it as unchecked and the teacher decides.
 - Someone who impersonates with an unregistered key is blocked but cannot be identified or penalised.
 - The top-ranked agent gets all the work, so a backup's score does not grow unless it takes over.
-- With `--serve`, agents still call the gateway inside one program; only the dashboard uses the network.
+- The agent processes run on one computer under one user and are not sandboxed, so hostile agent code
+  there could read `.env` directly. A real deployment would run each owner's agents on their own machine.
 - A stolen private key works until a person stops the agent.
 - A replayed message is refused, but whoever captured it is not identified or penalised.
 - Decoys and ID matching only see data sent through the gateway. A leaker who rewrites the IDs
@@ -88,7 +95,7 @@ same code as the first choice and differs only in owner and history.
 - Blockchain: one gateway and one log are enough for one school.
 - AI for flags: they come from published rules, so results can be checked and repeated. A model
   is used only to choose among approved actions and word the advice, which the teacher reads.
-- Separate agent processes: agents talk to the gateway over signed HTTP but run in one program.
+- Agents on separate machines: they are separate programs, but the demo starts them all on one computer.
 
 ## Sample data
 

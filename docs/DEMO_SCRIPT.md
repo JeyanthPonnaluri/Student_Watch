@@ -12,7 +12,8 @@ so they have to earn access, and a teacher makes the decision."
 
 ## 2. Teamwork and human control (80 seconds)
 Run `python run_demo.py --serve --pause 8`, open the link, then press Enter in the terminal.
-- Point at section 1: "The coordinator picks each agent by trust score. No person chooses."
+- Point at section 1: "Each agent is a separate program with its own key. The coordinator picks each one
+  by trust score. No person chooses."
 - Click **Stop** on Signal Finder while it is working. Say: "Signal Finder 2 takes over."
 - Section 2: show the students, reasons and suggested help. Point at Farhan's quote and say:
   "The AI chose this sentence. Code checked that the teacher really wrote it."
@@ -42,5 +43,6 @@ planner's note, which the teacher has to judge."
 | How is a forged request refused? | `gateway/auth.py`, `gateway/identity.py` |
 | How is bad work caught? | `gateway/checks.py` |
 | How would you change the access threshold? | `RECORDS_THRESHOLD` in `gateway/policy.py`, then `pytest` |
-| Where is the partner chosen? | `agents/workflow.py`, and `/discover` in `gateway/app.py` |
+| Where is the partner chosen? | `agents/workflow.py`, and `/discover` in `gateway/agent_routes.py` |
+| How do the agents run and talk? | `network.py` starts them; `agents/process.py` is one agent's loop |
 | What does the AI model actually do? | `agents/gemini.py`: picks approved actions, writes a note and picks a sentence from the teacher's comment |

@@ -82,7 +82,7 @@ const JOBS = {
 };
 const EVENTS = {
   task: "New request", assigned: "Chose an agent", "work passed": "Work accepted",
-  "work failed": "Work rejected", rejected: "Request blocked", frozen: "Agent frozen",
+  "work failed": "Work rejected", "gave up": "Task not finished", rejected: "Request blocked", frozen: "Agent frozen",
   impersonation: "Impersonation caught", stop: "Teacher stopped", resume: "Teacher resumed",
   approve: "Teacher approved", reject: "Teacher rejected", approved: "Access granted",
   registered: "Agent joined", review: "Review", message: "Message",
@@ -166,7 +166,7 @@ function drawTasks() {
   $("tasks").replaceChildren(...state.tasks.map(task => {
     const waiting = task.status === "awaiting_teacher";
     const heading = waiting ? "Please review this plan" :
-      {open: "Agents are still working", approved: "You approved this plan", rejected: "You rejected this plan"}[task.status];
+      {open: "Agents are still working", approved: "You approved this plan", rejected: "You rejected this plan", failed: "No eligible agent could finish this"}[task.status];
     const card = box("div", "card", el("h3", heading), el("div", `Question: ${task.question}`, "muted"));
     task.plan.forEach(p => card.append(box("div", "card",
       el("strong", p.student), el("p", p.why),

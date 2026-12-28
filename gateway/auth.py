@@ -25,7 +25,7 @@ async def signed(request: Request) -> tuple[str, dict, bytes]:
     return claimed, fields, await request.body()
 
 
-def authenticate(store, claimed: str, fields: dict, body: bytes) -> dict:
+def authenticate(store, claimed: str, fields: dict, body: bytes, log_refusal: bool = True) -> dict:
     agent = store.agent(claimed)
     if not agent:
         reject(401, "unknown agent")
@@ -37,7 +37,8 @@ def authenticate(store, claimed: str, fields: dict, body: bytes) -> dict:
     if store.halted():
         reject(403, "the network has been stopped")
     if agent["status"] != "active":
-        store.log(claimed, "rejected", f"agent is {agent['status']}")
+        if log_refusal:
+            store.log(claimed, "rejected", f"agent is {agent['status']}")
         reject(403, f"agent is {agent['status']}")
     return agent
 

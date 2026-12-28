@@ -6,6 +6,8 @@ A teacher asks who may need support. AI agents find the students, give the facts
     teacher -> coordinator picks agents -> signal finder -> reason checker -> support planner -> teacher
     every request passes one GATEWAY: signature, permission, trust, leak check, log, stop
 
+Each agent is its own program with its own key; it reaches the others only through the gateway.
+
 - **Profiles and discovery:** each agent has skills, an owner, a permission and a score per skill. The coordinator picks the best eligible agent and logs why.
 - **Identity:** requests are signed (Ed25519), usable once, within one minute.
 - **Trust:** 40 is needed to see records. Checked work +10; bad work -25 and below 40; impersonation -30 and leak -50, both frozen. Reviews never count, so scores are hard to game.
@@ -27,11 +29,11 @@ A teacher asks who may need support. AI agents find the students, give the facts
 - A quote is checked to be real, not relevant. The planner's note is unchecked.
 - An impersonator with an unregistered key is refused but not identified. A stolen key works until a person stops the agent.
 - Rewritten or encoded student ids pass the leak check.
-- Simultaneous practice requests can push a score past 40.
+- The demo's agent programs share one computer and are not sandboxed.
 - The top agent gets all the work.
 
 ## Left out, and why
-Predicting who will fail (unprovable and unsafe), messaging parents (against the rules), blockchain (one log is enough) and separate agent processes (time).
+Predicting who will fail (unprovable and unsafe), messaging parents (against the rules), and blockchain (one log is enough).
 
 ## AI log
 **Used for:** ideas, code and tests (Claude Code); review and random attacks (a second AI agent). Gemini picks quotes and words advice, so made-up comments go to Google, without names or ids.

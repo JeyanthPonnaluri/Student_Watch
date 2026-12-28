@@ -9,14 +9,16 @@ def score(store: Store, agent_id: str, skill: str) -> int:
     return row["score"] if row else policy.START_SCORE
 
 
-def change(store: Store, agent_id: str, skill: str, delta: int, reason: str) -> int:
+def change(store: Store, agent_id: str, skill: str, delta: int, reason: str, ceiling: int = 100) -> int:
     before = score(store, agent_id, skill)
     store.run("INSERT INTO reputation VALUES (?,?,?) ON CONFLICT(agent_id, skill) DO NOTHING",
               agent_id, skill, policy.START_SCORE)
     # One statement, so two changes at the same moment cannot overwrite each other.
+    # A score already above the ceiling is left where it is.
     store.changed("UPDATE reputation SET score = CASE WHEN score + ? < 0 THEN 0 "
-                  "WHEN score + ? > 100 THEN 100 ELSE score + ? END WHERE agent_id=? AND skill=?",
-                  delta, delta, delta, agent_id, skill)
+                  "WHEN score + ? <= ? THEN score + ? WHEN score > ? THEN score ELSE ? END "
+                  "WHERE agent_id=? AND skill=?",
+                  delta, delta, ceiling, delta, ceiling, ceiling, agent_id, skill)
     after = score(store, agent_id, skill)
     store.log(agent_id, "reputation", f"{skill}: {before} -> {after} ({reason})")
     return after

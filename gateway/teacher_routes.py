@@ -1,0 +1,85 @@
+"""Routes for the teacher. All of them need the admin token."""
+
+from fastapi import APIRouter, Depends, Request
+
+from . import auth, checks, policy, students
+from .auth import reject
+from .schemas import Approval
+from .service import Service
+
+
+def teacher_routes(service: Service, admin_token: str) -> APIRouter:
+    def teacher(request: Request) -> None:
+        auth.require_admin(request, admin_token)
+
+    router, store = APIRouter(dependencies=[Depends(teacher)]), service.store
+
+    @router.post("/admin/tasks")
+    def create_task(body: dict):
+        question = str(body.get("question", ""))[:200] or "Who may need support this month?"
+        task_id = store.run("INSERT INTO tasks (question) VALUES (?)", question)
+        store.log("teacher", "task", f"task {task_id}: {question}")
+        return {"task_id": task_id}
+
+    @router.post("/admin/agents/{agent_id}/approve")
+    def approve(agent_id: str, body: Approval):
+        if not store.agent(agent_id) or body.grant_level not in policy.GRANTS:
+            reject(422, "unknown agent or permission")
+        store.run("UPDATE agents SET approved=1, grant_level=? WHERE id=?", body.grant_level, agent_id)
+        store.log("teacher", "approved", f"{agent_id} may access up to: {body.grant_level}")
+        return {"ok": True}
+
+    @router.post("/admin/agents/{agent_id}/{action}")
+    def control(agent_id: str, action: str):
+        status = {"stop": "stopped", "resume": "active"}.get(action)
+        if not status or not store.agent(agent_id):
+            reject(404, "unknown agent or action")
+        store.run("UPDATE agents SET status=? WHERE id=?", status, agent_id)
+        store.log("teacher", action, agent_id)
+        return {"ok": True}
+
+    @router.post("/admin/network/{action}")
+    def network(action: str):
+        if action not in ("stop", "resume"):
+            reject(404, "unknown action")
+        store.run("DELETE FROM halt")
+        if action == "stop":
+            store.run("INSERT INTO halt VALUES (1)")
+        store.log("teacher", f"network {action}", "all agents")
+        return {"ok": True}
+
+    @router.post("/admin/tasks/{task_id}/{decision}")
+    def decide(task_id: int, decision: str):
+        status = {"approve": "approved", "reject": "rejected"}.get(decision)
+        if not status or not store.one("SELECT 1 FROM tasks WHERE id=? AND status='awaiting_teacher'", task_id):
+            reject(404, "nothing to decide")
+        store.run("UPDATE tasks SET status=? WHERE id=?", status, task_id)
+        store.log("teacher", decision, f"support plan for task {task_id}")
+        return {"ok": True}
+
+    @router.get("/admin/state")
+    def state():
+        """Everything the dashboard shows. Student names are joined only here, for the teacher."""
+        names = {r["student_id"]: r["name"] for r in students.load()}
+        tasks = store.all("SELECT * FROM tasks WHERE practice=0 ORDER BY id DESC")
+        for task in tasks:
+            task["steps"] = store.all("SELECT skill, agent_id, status FROM assignments "
+                                      "WHERE task_id=? ORDER BY id", task["id"])
+            reasons = service.passed_output(task["id"], "explain_signals")
+            plans = service.passed_output(task["id"], "plan_support")
+            why = {r["student_id"]: checks.sentence(r["signals"], r["facts"])
+                   for r in reasons["reasons"]} if reasons else {}
+            quotes = {r["student_id"]: r["quote"] for r in reasons["reasons"]} if reasons else {}
+            task["plan"] = [{"student": names.get(p["student_id"], p["student_id"]),
+                             "why": why.get(p["student_id"], ""),
+                             "quote": quotes.get(p["student_id"], ""),
+                             "actions": [a["code"] for a in p["actions"]], "note": p.get("note", "")}
+                            for p in plans["plans"]] if plans else []
+        return {
+            "agents": service.profiles(), "tasks": tasks,
+            "halted": store.halted(),
+            "reviews": store.all("SELECT * FROM reviews ORDER BY id DESC LIMIT 20"),
+            "log": store.all("SELECT * FROM log ORDER BY id DESC LIMIT 100"),
+        }
+
+    return router

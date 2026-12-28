@@ -104,3 +104,18 @@ def test_lowercase_ids_are_ids_too():
     assert SignalFinder(world.client, "s-1042").register().status_code == 422
     sent = world.finder.call("POST", "/messages", {"to": "pal", "text": "s-1042 s-1256"})
     assert sent.status_code == 403
+
+
+def test_two_practice_jobs_open_at_once_cannot_pass_the_threshold():
+    world = World()
+    farmer = world.add(SignalFinder, "farmer")
+    first = farmer.call("POST", "/practice/find_signals").json()["task_id"]
+    second = farmer.call("POST", "/practice/find_signals").json()["task_id"]
+    # What simultaneous requests can produce: both jobs still open.
+    world.store.run("UPDATE assignments SET status='assigned' WHERE task_id=?", first)
+    trust_before = world.score("farmer", "find_signals")
+    world.store.run("INSERT INTO reputation VALUES ('farmer','find_signals',35) "
+                    "ON CONFLICT(agent_id, skill) DO UPDATE SET score=35")
+    for task_id in (first, second):
+        assert farmer.do_task(task_id).status_code == 200
+    assert trust_before == 20 and world.score("farmer", "find_signals") == 40
