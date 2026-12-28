@@ -14,7 +14,9 @@ so they have to earn access, and a teacher makes the decision."
 Run `python run_demo.py --serve --pause 8`, open the link, then press Enter in the terminal.
 - Point at section 1: "The coordinator picks each agent by trust score. No person chooses."
 - Click **Stop** on Signal Finder while it is working. Say: "Signal Finder 2 takes over."
-- Section 2: show the students, reasons and suggested help. Click **Approve plan**.
+- Section 2: show the students, reasons and suggested help. Point at Farhan's quote and say:
+  "The AI chose this sentence. Code checked that the teacher really wrote it."
+  Only say this if the terminal printed `Quotes chosen using: model`. Then click **Approve plan**.
 - Section 4: show why each agent was chosen.
 
 ## 3. The attacks (60 seconds)
@@ -26,6 +28,9 @@ Press Ctrl+C. Run each and read the last lines aloud.
 | `python -m attacks.fake_reviews` | "Five fake five-star reviews. The ranking does not move." |
 | `python -m attacks.bad_work` | "It left a student out. Code caught it and another agent finished." |
 | `python -m attacks.insider_leak` | "Our own extra attack: decoy records trace a leak to its source." |
+
+Then run `python redteam.py --minutes 0.25` and say: "This mixes attacks at random and checks our
+promises after every move. It is evidence, not proof."
 
 ## 4. Honesty (20 seconds)
 Say: "What still gets through: a stolen key, rewritten student IDs, and the wording of the
